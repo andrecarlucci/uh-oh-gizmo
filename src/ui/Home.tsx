@@ -1,6 +1,7 @@
 import { QRCodeSVG } from 'qrcode.react'
 import type { Settings } from '../game/state'
 import { BOOKS, bookHash, bookUrl } from './books'
+import { playUrl } from './playLink'
 import { LANGS, TEXT, type Lang } from './text'
 
 interface ChoiceProps<T> {
@@ -97,14 +98,21 @@ export function Home({ settings, onChange, lang, onLang, onStart }: Props) {
             </a>
             .
           </p>
-          {onlyHere && (
-            <p className="note">
-              This code only works on this computer. To use a phone or tablet, open the game with the “Network”
-              address shown in the terminal.
-            </p>
-          )}
         </div>
       </section>
+      <section className="share">
+        <QRCodeSVG value={playUrl(settings)} size={116} marginSize={2} />
+        <div>
+          <h2>Fixer: play on a phone 🔧</h2>
+          <p>Scan this to fix the gizmo on a phone or tablet, with the setup chosen above.</p>
+        </div>
+      </section>
+      {onlyHere && (
+        <p className="note">
+          These codes only work on this computer. To use a phone or tablet, open the game with the “Network” address
+          shown in the terminal.
+        </p>
+      )}
 
       <button className="big" onClick={onStart}>
         Start fixing!

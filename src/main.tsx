@@ -6,6 +6,8 @@ import './style.css'
 import { Home } from './ui/Home'
 import { parseBookHash } from './ui/books'
 import { Manual } from './ui/Manual'
+import { parsePlayHash } from './ui/playLink'
+import { Ready } from './ui/Ready'
 import { detectLang } from './ui/text'
 
 // Loaded on demand, so the helper's device never downloads the 3D engine.
@@ -36,16 +38,31 @@ function App() {
         <Play settings={settings} onExit={() => setPlaying(false)} />
       </Suspense>
     )
+
+  const start = () => {
+    unlockAudio()
+    setPlaying(true)
+  }
+  const linked = parsePlayHash(hash)
+  if (linked)
+    return (
+      <Ready
+        settings={linked}
+        onStart={() => {
+          setSettings(linked)
+          start()
+          // Leaving the game then shows the home page with this same setup.
+          location.replace('#/')
+        }}
+      />
+    )
   return (
     <Home
       settings={settings}
       onChange={setSettings}
       lang={lang}
       onLang={setLang}
-      onStart={() => {
-        unlockAudio()
-        setPlaying(true)
-      }}
+      onStart={start}
     />
   )
 }
