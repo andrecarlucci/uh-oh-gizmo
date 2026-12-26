@@ -11,8 +11,15 @@ export function setMuted(value: boolean) {
 
 /** Browsers only allow sound after a tap: call this from a click handler. */
 export function unlockAudio() {
-  context ??= new AudioContext()
-  void context.resume()
+  if (!context) {
+    // iPhones silence web sounds when the ring switch is off, unless the page says it is playing media.
+    const { audioSession } = navigator as Navigator & { audioSession?: { type: string } }
+    if (audioSession) audioSession.type = 'playback'
+    context = new AudioContext()
+    // Locking the phone or switching apps pauses the sound, and only a tap can bring it back.
+    document.addEventListener('click', unlockAudio)
+  }
+  if (context.state !== 'running') void context.resume()
 }
 
 interface Tone {
