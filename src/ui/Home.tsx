@@ -16,7 +16,7 @@ function Choice<T extends string | number | null>({ label, value, options, onCha
   return (
     <fieldset>
       <legend>{label}</legend>
-      <div className="options">
+      <div className={options.length === 3 ? 'options three' : 'options'}>
         {options.map((o) => (
           <label key={String(o.value)} className={o.value === value ? 'option on' : 'option'}>
             <input type="radio" name={label} checked={o.value === value} onChange={() => onChange(o.value)} />

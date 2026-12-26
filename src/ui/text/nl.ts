@@ -4,7 +4,8 @@ export const nl: BookText = {
   language: 'Nederlands',
   pickLanguage: 'Taal',
   // Named after the emoji on the cover, because the Fixer's screen shows the English name.
-  books: { kid: 'Zonnebloemboek', grownup: 'Uilenboek' },
+  // The soft hyphens only show where a narrow card has to break the word.
+  books: { kid: 'Zonne\u00ADbloem\u00ADboek', grownup: 'Uilenboek' },
   heading: (book) => `Het ${book}`,
   intro: 'Jij bent de Helper. Lees dit, stel vragen en vertel de Monteur wat die moet doen. Drie keer oeps en het gaat SPLETS!',
   print: 'Printen',

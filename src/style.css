@@ -98,6 +98,21 @@ legend {
   flex-wrap: wrap;
   gap: 10px;
 }
+.options.three {
+  /* Always three equal cards on one row. On phones the words shrink to fit. */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.three .option {
+  padding: 12px clamp(6px, 1.7vw, 12px);
+  overflow-wrap: anywhere;
+}
+.three .option strong {
+  font-size: clamp(0.8rem, 3.6vw, 1rem);
+}
+.three .option span {
+  font-size: clamp(0.75rem, 3.2vw, 0.9rem);
+}
 .option {
   /* Equal widths on one row; wraps only when the longest words do not fit. */
   flex: 1 1 0;
@@ -264,11 +279,6 @@ legend {
 }
 .tutorial .languages {
   order: 1;
-  gap: 6px;
-}
-.tutorial .languages a {
-  padding: 6px 10px;
-  font-size: 0.85rem;
 }
 .leave {
   padding: 6px 4px;
@@ -446,18 +456,31 @@ legend {
   display: grid;
   gap: 12px;
 }
+.manual header {
+  /* Lets the language chips shrink on phones instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+}
 .manual header h1 {
   font-size: clamp(1.8rem, 6vw, 2.6rem);
 }
 .languages {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  /* Every chip is as wide as the longest name. On phones they shrink together and that name takes two lines. */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: max-content;
+  max-width: 100%;
+  gap: 6px;
 }
 .languages a {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.2;
   background: #fff;
   border-radius: 12px;
-  padding: 8px 12px;
+  padding: 8px clamp(4px, 1.6vw, 12px);
   color: inherit;
   font-weight: 700;
   text-decoration: none;
