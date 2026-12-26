@@ -16,6 +16,17 @@ export const nl: BookText = {
   tops: { horns: 'hoorns', hair: 'haar', bow: 'strik' },
   animals: { frog: 'Kikker', cat: 'Kat', duck: 'Eend', cow: 'Koe' },
   snacks: { pizza: 'Pizza', banana: 'Banaan', cheese: 'Kaas', donut: 'Donut' },
+  landmarks: { tree: 'boom', house: 'huis', fountain: 'fontein', tent: 'tent' },
+  ingredients: {
+    mushroom: 'paddenstoel',
+    lemon: 'citroen',
+    sock: 'sokken',
+    snail: 'slak',
+    pepper: 'hete peper',
+    egg: 'ei',
+    bone: 'bot',
+    carrot: 'wortel',
+  },
   wires: {
     title: 'Draden',
     ask: '“Welke plaatjes zitten er op de draden, van boven naar beneden?”',
@@ -59,6 +70,41 @@ export const nl: BookText = {
       grownup: 'Zoek beide krabbels, tel hun getallen bij elkaar op en druk op het hapje dat bij het totaal hoort.',
     },
   },
+  maze: {
+    title: 'Verdwaalde muis',
+    ask: {
+      kid: '“Zie je een boom, een huis of een fontein? In welk vakje zit de 🐭? En waar ligt de 🧀?”',
+      grownup: '“Welke twee plaatjes zie je? In welk vakje zit de 🐭? En waar ligt de 🧀?”',
+    },
+    how: {
+      kid: 'Zoek het doolhof met dat plaatje. Alleen jij ziet de muren! Breng de muis stap voor stap naar de kaas.',
+      grownup: 'Zoek het doolhof met allebei de plaatjes. Alleen jij ziet de muren! Breng de muis stap voor stap naar de kaas.',
+    },
+    bump: 'Tegen een muur botsen is een oeps. Een omweg maken mag.',
+  },
+  recipe: {
+    title: 'Geheim recept',
+    ask: {
+      kid: '“Wat staat er op het eerste wiel? En op het tweede en het derde?”',
+      grownup: '“Wat staat er op het eerste wiel? En op het tweede en het derde?”',
+    },
+    how: 'Met die wielen kun je maar één van deze recepten maken. Zoek het, laat de wielen draaien tot het er staat en druk op 🥣.',
+  },
+  sleepy: {
+    title: 'Slaperige knop',
+    ask: { kid: '“Is de knop wakker of slaapt hij?”', grownup: '“Is de knop wakker of slaapt hij?”' },
+    awake: { when: 'Wakker, met open ogen?', act: 'Tik er één keer kort op.' },
+    asleep: {
+      when: 'In slaap, met dichte ogen?',
+      act: {
+        kid: 'Druk erop en houd vast. Hij begint te tellen!',
+        grownup: 'Druk erop en houd vast. Hij begint te tellen! Vraag welk plaatje er op zijn deken staat.',
+      },
+    },
+    letGo: (count) => `Laat los bij ${count}`,
+    ignoreBlanket: 'De deken doet niet mee.',
+    again: 'Na 5 telt hij weer vanaf 1, dus doe rustig aan. Na elk goed antwoord komt er een nieuwe knop.',
+  },
   tutorial: {
     title: 'Zo speel je',
     leave: 'Stoppen',
@@ -85,12 +131,20 @@ export const nl: BookText = {
       monster: ['“Twee ogen!”', '“Hij is blij! Nu is er een nieuwe, met drie ogen.”'],
       echo: ['“Eerst de kikker, dan de eend.”'],
       doodle: ['“Het is een vis met een puntige staart.”'],
+      maze: ['“Ik zie een boom! De muis zit in A1 en de kaas ligt in A3.”'],
+      recipe: [
+        '“Eerste wiel: sokken, een paddenstoel en een slak. Tweede: een slak, sokken en een bot. Derde: een wortel, een citroen en een ei.”',
+      ],
+      sleepy: ['“Hij is wakker! Hij heeft grote open ogen.”', '“Nu is er een nieuwe, en die slaapt als een roos.”'],
     },
     todo: {
       wires: 'Jouw beurt: zoek de regel in het boek en tik op de juiste draad van het apparaat.',
       monster: 'Zoek in het boek het monster met zoveel ogen en tik op de juiste knop van het apparaat.',
       echo: 'Tik op ▶ en kijk goed. Ruil elk dier om met het boek en tik op de nieuwe dieren, in dezelfde volgorde.',
       doodle: 'Zoek dezelfde krabbel in het boek en tik op het apparaat op het hapje dat erbij hoort.',
+      maze: 'Zoek in het boek het doolhof met de boom en tik op de pijlen. Pas op voor de muren!',
+      recipe: 'Zoek het enige recept dat met die wielen kan. Draai de wielen met ▲ en ▼ en tik op 🥣.',
+      sleepy: 'Wakker of in slaap? In het boek staat wanneer je moet tikken, en wanneer je moet vasthouden en loslaten.',
     },
     solved: 'Gemaakt! Het groene lampje betekent dat deze puzzel klaar is.',
     oops: 'Oeps! In een echt spel mag dat maar drie keer. Kijk in het boek en probeer het nog eens.',

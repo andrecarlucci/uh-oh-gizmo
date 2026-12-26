@@ -57,6 +57,17 @@ export const DoodlePicture = ({ doodle, ...rest }: { doodle: Doodle; size: numbe
   <Picture map={doodleTexture(doodle)} {...rest} />
 )
 
+/** Shows a hand over things that can be pressed. */
+export const handCursor = {
+  onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation()
+    document.body.style.cursor = 'pointer'
+  },
+  onPointerOut: () => {
+    document.body.style.cursor = ''
+  },
+}
+
 /** Click props that ignore the end of a drag, so spinning the gizmo never presses anything. */
 export function tapProps(onTap: () => void, disabled = false) {
   if (disabled) return {}
@@ -65,13 +76,7 @@ export function tapProps(onTap: () => void, disabled = false) {
       e.stopPropagation()
       if (e.delta <= 10) onTap()
     },
-    onPointerOver: (e: ThreeEvent<PointerEvent>) => {
-      e.stopPropagation()
-      document.body.style.cursor = 'pointer'
-    },
-    onPointerOut: () => {
-      document.body.style.cursor = ''
-    },
+    ...handCursor,
   }
 }
 

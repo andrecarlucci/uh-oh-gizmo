@@ -51,6 +51,8 @@ function play(tones: Tone[]) {
 
 export const sounds = {
   animal: (note: number) => play([{ from: note, to: note * 1.25, length: 0.32, type: 'square', volume: 0.08 }]),
+  /** The sleepy button counting, a little higher each time. */
+  count: (n: number) => play([{ from: 330 + n * 60, length: 0.09, volume: 0.12 }]),
   step: () => play([{ from: 520, to: 780, length: 0.12 }]),
   solved: () => play([523, 659, 784].map((from, i) => ({ from, at: i * 0.09 }))),
   oops: () => play([{ from: 300, to: 90, length: 0.45, type: 'sawtooth', volume: 0.12 }]),

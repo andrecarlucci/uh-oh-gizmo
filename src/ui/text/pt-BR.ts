@@ -15,6 +15,17 @@ export const ptBR: BookText = {
   tops: { horns: 'chifres', hair: 'cabelo', bow: 'laço' },
   animals: { frog: 'Sapo', cat: 'Gato', duck: 'Pato', cow: 'Vaca' },
   snacks: { pizza: 'Pizza', banana: 'Banana', cheese: 'Queijo', donut: 'Donut' },
+  landmarks: { tree: 'árvore', house: 'casa', fountain: 'fonte', tent: 'barraca' },
+  ingredients: {
+    mushroom: 'cogumelo',
+    lemon: 'limão',
+    sock: 'meias',
+    snail: 'caracol',
+    pepper: 'pimenta',
+    egg: 'ovo',
+    bone: 'osso',
+    carrot: 'cenoura',
+  },
   wires: {
     title: 'Fios',
     ask: '“Quais figuras estão nos fios, de cima para baixo?”',
@@ -58,6 +69,41 @@ export const ptBR: BookText = {
       grownup: 'Ache os dois rabiscos, some os números e aperte o lanche do total.',
     },
   },
+  maze: {
+    title: 'Rato perdido',
+    ask: {
+      kid: '“Tem uma árvore, uma casa ou uma fonte? Em que quadrado está o 🐭? E o 🧀?”',
+      grownup: '“Quais são as duas figuras? Em que quadrado está o 🐭? E o 🧀?”',
+    },
+    how: {
+      kid: 'Ache o labirinto com essa figura. Só você vê as paredes! Leve o rato até o queijo, um passo de cada vez.',
+      grownup: 'Ache o labirinto com as duas figuras. Só você vê as paredes! Leve o rato até o queijo, um passo de cada vez.',
+    },
+    bump: 'Bater numa parede conta como erro. Ir pelo caminho mais longo pode.',
+  },
+  recipe: {
+    title: 'Receita secreta',
+    ask: {
+      kid: '“O que tem na primeira roda? E na segunda e na terceira?”',
+      grownup: '“O que tem na primeira roda? E na segunda e na terceira?”',
+    },
+    how: 'Só dá para fazer uma destas receitas com essas rodas. Descubra qual é, gire as rodas até ela aparecer e aperte 🥣.',
+  },
+  sleepy: {
+    title: 'Botão dorminhoco',
+    ask: { kid: '“O botão está acordado ou dormindo?”', grownup: '“O botão está acordado ou dormindo?”' },
+    awake: { when: 'Acordado, de olhos abertos?', act: 'Dê um toque rápido.' },
+    asleep: {
+      when: 'Dormindo, de olhos fechados?',
+      act: {
+        kid: 'Aperte e continue segurando. Ele começa a contar!',
+        grownup: 'Aperte e continue segurando. Ele começa a contar! Pergunte que figura tem no cobertor.',
+      },
+    },
+    letGo: (count) => `Solte no ${count}`,
+    ignoreBlanket: 'Ignore o cobertor.',
+    again: 'Depois do 5 ele volta para o 1, então não precisa ter pressa. A cada resposta certa aparece outro botão.',
+  },
   tutorial: {
     title: 'Como jogar',
     leave: 'Sair',
@@ -84,12 +130,20 @@ export const ptBR: BookText = {
       monster: ['“Dois olhos!”', '“Ele gostou! Agora apareceu outro, com três olhos.”'],
       echo: ['“Primeiro o sapo, depois o pato.”'],
       doodle: ['“É um peixe com o rabo pontudo.”'],
+      maze: ['“Tem uma árvore! O rato está em A1 e o queijo está em A3.”'],
+      recipe: [
+        '“Primeira roda: meias, um cogumelo e um caracol. Segunda: um caracol, meias e um osso. Terceira: uma cenoura, um limão e um ovo.”',
+      ],
+      sleepy: ['“Está acordado! Os olhos estão bem abertos.”', '“Agora apareceu outro, e está dormindo.”'],
     },
     todo: {
       wires: 'Sua vez: ache a regra no livro e toque no fio certo da geringonça.',
       monster: 'Ache no livro o monstro com esse número de olhos e toque no botão certo da geringonça.',
       echo: 'Toque em ▶ para ver. Troque cada bicho usando o livro e toque nos novos na mesma ordem.',
       doodle: 'Ache o mesmo rabisco no livro e toque no lanche dele na geringonça.',
+      maze: 'Ache no livro o labirinto com a árvore e toque nas setas. Cuidado com as paredes!',
+      recipe: 'Ache a única receita que dá para fazer com essas rodas. Gire as rodas com ▲ e ▼ e toque em 🥣.',
+      sleepy: 'Acordado ou dormindo? O livro diz quando dar um toque e quando segurar e soltar.',
     },
     solved: 'Consertado! A luz verde mostra que este desafio está pronto.',
     oops: 'Ops! No jogo de verdade, só dá para errar três vezes. Confira o livro e tente de novo.',

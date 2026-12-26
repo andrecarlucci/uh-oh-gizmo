@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { columnName, LANDMARKS, MAZES, mazeSize, type Maze } from '../game/mazes'
 import {
   ACTIONS,
   ANIMALS,
@@ -10,9 +11,14 @@ import {
   ECHO_GROWNUP,
   ECHO_KID,
   EYES,
+  INGREDIENTS,
   KINDS,
+  LET_GO_GROWNUP,
+  LET_GO_KID,
+  mix,
   MONSTER_GROWNUP,
   MONSTER_KID,
+  RECIPES,
   SIGNS,
   SNACKS,
   TOPS,
@@ -49,6 +55,40 @@ function MonsterIcon({ eyes, top }: { eyes?: Eyes; top?: Top }) {
         </g>
       ))}
       <path className="mouth" d="M42 82 Q50 76 58 82" />
+    </svg>
+  )
+}
+
+/** Each square is 20 wide. The names of the columns and rows match the ones on the gizmo. */
+function MazeIcon({ maze }: { maze: Maze }) {
+  const size = mazeSize(maze)
+  const line = Array.from({ length: size }, (_, i) => i)
+  const walls = maze.walls.flatMap((drawn, row) =>
+    [...drawn].map((char, col) => {
+      if (char === '-') return `M${(col - 1) * 10} ${row * 10} h20`
+      if (char === '|') return `M${col * 10} ${(row - 1) * 10} v20`
+      return ''
+    }),
+  )
+  return (
+    <svg className="maze" viewBox={`-14 -14 ${size * 20 + 17} ${size * 20 + 17}`} aria-hidden="true">
+      <rect width={size * 20} height={size * 20} />
+      {line.map((i) => (
+        <g key={i} className="names">
+          <text x={i * 20 + 10} y="-7">
+            {columnName(i)}
+          </text>
+          <text x="-8" y={i * 20 + 10}>
+            {i + 1}
+          </text>
+        </g>
+      ))}
+      {maze.landmarks.map(({ landmark, at }) => (
+        <text key={landmark} x={(at % size) * 20 + 10} y={Math.floor(at / size) * 20 + 11}>
+          {LANDMARKS[landmark]}
+        </text>
+      ))}
+      <path d={walls.join(' ')} />
     </svg>
   )
 }
@@ -192,6 +232,65 @@ export function BookPage({ kind, lang, level }: { kind: PuzzleKind; lang: Lang; 
             ))}
           </ul>
         )}
+      </Page>
+    ),
+    maze: (
+      <Page title={`🐭 ${t.maze.title}`} askFixer={t.askFixer} ask={t.maze.ask[level]}>
+        <p>{t.maze.how[level]}</p>
+        <ul className="cards mazes">
+          {MAZES[level].map((maze) => (
+            <li key={maze.landmarks.map((l) => l.landmark).join('-')}>
+              <MazeIcon maze={maze} />
+              <span className="answer">{maze.landmarks.map((l) => t.landmarks[l.landmark]).join(' + ')}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="fine">{t.maze.bump}</p>
+      </Page>
+    ),
+    recipe: (
+      <Page title={`🥣 ${t.recipe.title}`} askFixer={t.askFixer} ask={t.recipe.ask[level]}>
+        <p>{t.recipe.how}</p>
+        <ul className="cards three">
+          {RECIPES[level].map((recipe) => (
+            <li key={mix(recipe)} className="recipe">
+              {recipe.map((item) => INGREDIENTS[item].emoji).join(' ')}
+            </li>
+          ))}
+        </ul>
+        <p className="fine">
+          {keys(INGREDIENTS)
+            .map((item) => `${INGREDIENTS[item].emoji} ${t.ingredients[item]}`)
+            .join('  ')}
+        </p>
+      </Page>
+    ),
+    sleepy: (
+      <Page title={`😴 ${t.sleepy.title}`} askFixer={t.askFixer} ask={t.sleepy.ask[level]}>
+        <ul className="rules">
+          <li>
+            <b>{t.sleepy.awake.when}</b>
+            <span>👉 {t.sleepy.awake.act}</span>
+          </li>
+          <li>
+            <b>{t.sleepy.asleep.when}</b>
+            <span>👉 {t.sleepy.asleep.act[level]}</span>
+            {kid && <span>👉 {t.sleepy.letGo(LET_GO_KID)}.</span>}
+          </li>
+        </ul>
+        {!kid && (
+          <ul className="sums">
+            {keys(CHARMS).map((charm) => (
+              <li key={charm}>
+                {CHARMS[charm].emoji} {t.charms[charm]}: <b>{t.sleepy.letGo(LET_GO_GROWNUP[charm])}</b>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="fine">
+          {kid && `${t.sleepy.ignoreBlanket} `}
+          {t.sleepy.again}
+        </p>
       </Page>
     ),
   }

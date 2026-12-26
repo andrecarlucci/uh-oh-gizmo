@@ -1,4 +1,5 @@
-import type { Action, Animal, Charm, Level, PuzzleKind, Snack, Top, WireRuleId } from '../../game/puzzles'
+import type { Landmark } from '../../game/mazes'
+import type { Action, Animal, Charm, Ingredient, Level, PuzzleKind, Snack, Top, WireRuleId } from '../../game/puzzles'
 import { en } from './en'
 import { nl } from './nl'
 import { ptBR } from './pt-BR'
@@ -19,6 +20,8 @@ export interface BookText {
   tops: Record<Top, string>
   animals: Record<Animal, string>
   snacks: Record<Snack, string>
+  landmarks: Record<Landmark, string>
+  ingredients: Record<Ingredient, string>
   wires: {
     title: string
     ask: string
@@ -38,6 +41,18 @@ export interface BookText {
     restart: string
   }
   doodle: { title: string; ask: Record<Level, string>; how: Record<Level, string> }
+  maze: { title: string; ask: Record<Level, string>; how: Record<Level, string>; bump: string }
+  recipe: { title: string; ask: Record<Level, string>; how: string }
+  sleepy: {
+    title: string
+    ask: Record<Level, string>
+    awake: { when: string; act: string }
+    asleep: { when: string; act: Record<Level, string> }
+    /** Finishes the asleep rule: a number in the kid book, one per blanket in the other. */
+    letGo: (count: number) => string
+    ignoreBlanket: string
+    again: string
+  }
   tutorial: {
     title: string
     leave: string

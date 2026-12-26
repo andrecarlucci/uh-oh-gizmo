@@ -14,6 +14,17 @@ export const en: BookText = {
   tops: { horns: 'horns', hair: 'hair', bow: 'bow' },
   animals: { frog: 'Frog', cat: 'Cat', duck: 'Duck', cow: 'Cow' },
   snacks: { pizza: 'Pizza', banana: 'Banana', cheese: 'Cheese', donut: 'Donut' },
+  landmarks: { tree: 'tree', house: 'house', fountain: 'fountain', tent: 'tent' },
+  ingredients: {
+    mushroom: 'mushroom',
+    lemon: 'lemon',
+    sock: 'socks',
+    snail: 'snail',
+    pepper: 'hot pepper',
+    egg: 'egg',
+    bone: 'bone',
+    carrot: 'carrot',
+  },
   wires: {
     title: 'Wires',
     ask: '“Which pictures are on the wires, from top to bottom?”',
@@ -57,6 +68,42 @@ export const en: BookText = {
       grownup: 'Find both doodles, add their numbers together, then press the snack for the total.',
     },
   },
+  maze: {
+    title: 'Lost mouse',
+    ask: {
+      kid: '“Do you see a tree, a house or a fountain? Which square is the 🐭 in? And the 🧀?”',
+      grownup: '“Which two pictures are on the grid? Which square is the 🐭 in? And the 🧀?”',
+    },
+    how: {
+      kid: 'Find the maze with that picture. Only you can see its walls! Guide the mouse to the cheese, one step at a time.',
+      grownup:
+        'Find the maze with both pictures. Only you can see its walls! Guide the mouse to the cheese, one step at a time.',
+    },
+    bump: 'Bumping into a wall is an oops. Taking the long way is fine.',
+  },
+  recipe: {
+    title: 'Secret recipe',
+    ask: {
+      kid: '“What can you find on the first wheel? And on the second and the third?”',
+      grownup: '“What can you find on the first wheel? And on the second and the third?”',
+    },
+    how: 'Only one of these recipes is possible with those wheels. Find it, turn the wheels until they show it, then press 🥣.',
+  },
+  sleepy: {
+    title: 'Sleepy button',
+    ask: { kid: '“Is the button awake or asleep?”', grownup: '“Is the button awake or asleep?”' },
+    awake: { when: 'Awake, with open eyes?', act: 'Tap it once, quickly.' },
+    asleep: {
+      when: 'Asleep, with closed eyes?',
+      act: {
+        kid: 'Press it and keep holding. It starts to count!',
+        grownup: 'Press it and keep holding. It starts to count! Ask which picture is on its blanket.',
+      },
+    },
+    letGo: (count) => `Let go at ${count}`,
+    ignoreBlanket: 'Ignore the blanket.',
+    again: 'After 5 it counts from 1 again, so take your time. Another button pops up after each right answer.',
+  },
   tutorial: {
     title: 'How to play',
     leave: 'Leave',
@@ -83,12 +130,20 @@ export const en: BookText = {
       monster: ['“Two eyes!”', '“It’s happy! Now there’s a new one, with three eyes.”'],
       echo: ['“First the frog, then the duck.”'],
       doodle: ['“It’s a fish with a pointy tail.”'],
+      maze: ['“There’s a tree! The mouse is in A1 and the cheese is in A3.”'],
+      recipe: [
+        '“First wheel: socks, a mushroom and a snail. Second: a snail, socks and a bone. Third: a carrot, a lemon and an egg.”',
+      ],
+      sleepy: ['“It’s awake! It has big open eyes.”', '“Now there’s a new one, and it’s fast asleep.”'],
     },
     todo: {
       wires: 'Your turn: find the rule in the book, then tap the right wire on the gizmo.',
       monster: 'Find the monster with that many eyes in the book, then tap its button on the gizmo.',
       echo: 'Tap ▶ to watch. Swap each animal using the book, then tap the new ones in the same order.',
       doodle: 'Find the same doodle in the book, then tap its snack on the gizmo.',
+      maze: 'Find the maze with the tree in the book, then tap the arrows. Watch out for the walls!',
+      recipe: 'Find the one recipe those wheels can make. Turn the wheels with ▲ and ▼, then tap 🥣.',
+      sleepy: 'Awake or asleep? The book says when to tap, and when to hold and let go.',
     },
     solved: 'Fixed! The green light means this puzzle is done.',
     oops: 'Oops! In a real game you only get three of those. Check the book and try again.',

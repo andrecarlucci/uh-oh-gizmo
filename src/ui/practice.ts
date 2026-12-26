@@ -1,3 +1,4 @@
+import { MAZES } from '../game/mazes'
 import { solution, type Puzzle } from '../game/puzzles'
 import { reduce, type GameState } from '../game/state'
 import { detectLang, LANGS, type Lang } from './text'
@@ -17,7 +18,14 @@ export const PRACTICE: Puzzle[] = [
   { kind: 'monster', monsters: [{ eyes: 2, top: 'horns' }, { eyes: 3, top: 'bow' }] },
   { kind: 'echo', sign: 'sun', calls: ['frog', 'duck'] },
   { kind: 'doodle', doodles: ['fish'] },
+  // The tree maze, from A1 to A3. The straight way down is walled off.
+  { kind: 'maze', maze: MAZES.kid[0], mouse: 0, cheese: 8 },
+  { kind: 'recipe', wheels: [['sock', 'mushroom', 'snail'], ['snail', 'sock', 'bone'], ['carrot', 'lemon', 'egg']] },
+  { kind: 'sleepy', faces: [{ awake: true, blanket: 'clover' }, { awake: false, blanket: 'moon' }] },
 ]
+
+/** The gizmo shows four puzzles at a time. This is the first of the four that include puzzle `active`. */
+export const firstShown = (active: number) => (active >= 4 && active < PRACTICE.length ? PRACTICE.length - 4 : 0)
 
 export const practiceGame = (): GameState => ({
   settings: { fixer: 'kid', book: 'kid', timer: null },

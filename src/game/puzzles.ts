@@ -3,6 +3,8 @@
  * The manual page renders these same tables, so the book can never disagree with the gizmo.
  */
 
+import { MAZES, routesFrom, type Maze } from './mazes'
+
 export type Level = 'kid' | 'grownup'
 export type Rng = () => number
 
@@ -139,6 +141,66 @@ export const DOODLE_SUMS: Record<number, Snack> = {
   8: 'donut',
 }
 
+// ---------- Secret recipe ----------
+
+export const INGREDIENTS = {
+  mushroom: { emoji: '🍄' },
+  lemon: { emoji: '🍋' },
+  sock: { emoji: '🧦' },
+  snail: { emoji: '🐌' },
+  pepper: { emoji: '🌶️' },
+  egg: { emoji: '🥚' },
+  bone: { emoji: '🦴' },
+  carrot: { emoji: '🥕' },
+} as const
+export type Ingredient = keyof typeof INGREDIENTS
+
+/** One ingredient for each wheel, from left to right. */
+export type Recipe = readonly [Ingredient, Ingredient, Ingredient]
+export const RECIPES: Record<Level, Recipe[]> = {
+  kid: [
+    ['mushroom', 'sock', 'lemon'],
+    ['egg', 'snail', 'carrot'],
+    ['bone', 'lemon', 'pepper'],
+    ['sock', 'carrot', 'egg'],
+    ['snail', 'bone', 'mushroom'],
+    ['pepper', 'egg', 'bone'],
+  ],
+  // Many start the same, so the first wheel is never enough.
+  grownup: [
+    ['mushroom', 'sock', 'lemon'],
+    ['mushroom', 'sock', 'egg'],
+    ['mushroom', 'snail', 'lemon'],
+    ['mushroom', 'bone', 'carrot'],
+    ['sock', 'snail', 'pepper'],
+    ['sock', 'snail', 'egg'],
+    ['sock', 'lemon', 'pepper'],
+    ['sock', 'mushroom', 'carrot'],
+    ['lemon', 'bone', 'pepper'],
+    ['lemon', 'bone', 'egg'],
+    ['lemon', 'sock', 'carrot'],
+    ['snail', 'mushroom', 'lemon'],
+    ['snail', 'mushroom', 'egg'],
+    ['snail', 'bone', 'lemon'],
+    ['snail', 'carrot', 'pepper'],
+  ],
+}
+/** What the Fixer presses: everything on the wheels at once. */
+export const mix = (recipe: readonly Ingredient[]) => recipe.join('-')
+
+// ---------- Sleepy button ----------
+
+export interface Face {
+  awake: boolean
+  /** Only shows while the button is held. */
+  blanket: Charm
+}
+export const TAP = 'tap'
+/** While the button is held it counts up to this, over and over. */
+export const COUNT_TO = 5
+export const LET_GO_KID = 3
+export const LET_GO_GROWNUP: Record<Charm, number> = { heart: 4, drop: 1, star: 5, clover: 2, moon: 3 }
+
 // ---------- Puzzles ----------
 
 export type Puzzle =
@@ -146,8 +208,11 @@ export type Puzzle =
   | { kind: 'monster'; monsters: Monster[] }
   | { kind: 'echo'; sign: Sign; calls: Animal[] }
   | { kind: 'doodle'; doodles: Doodle[] }
+  | { kind: 'maze'; maze: Maze; mouse: number; cheese: number }
+  | { kind: 'recipe'; wheels: Ingredient[][] }
+  | { kind: 'sleepy'; faces: Face[] }
 export type PuzzleKind = Puzzle['kind']
-export const KINDS: PuzzleKind[] = ['wires', 'monster', 'echo', 'doodle']
+export const KINDS: PuzzleKind[] = ['wires', 'monster', 'echo', 'doodle', 'maze', 'recipe', 'sleepy']
 
 const keys = <T extends object>(o: T) => Object.keys(o) as (keyof T)[]
 const pickOne = <T>(items: readonly T[], rng: Rng): T => items[Math.floor(rng() * items.length)]
@@ -160,6 +225,35 @@ export function shuffle<T>(items: readonly T[], rng: Rng): T[] {
     ;[out[i], out[j]] = [out[j], out[i]]
   }
   return out
+}
+
+const canMix = (wheels: Ingredient[][], recipe: Recipe) => recipe.every((item, i) => wheels[i].includes(item))
+
+/** Wheels that can make exactly one recipe in the book, and do not show it yet. */
+function makeWheels(choices: number, book: Level, rng: Rng): Ingredient[][] {
+  for (;;) {
+    const target = pickOne(RECIPES[book], rng)
+    const wheels = target.map((item) => {
+      const others = shuffle(keys(INGREDIENTS).filter((other) => other !== item), rng)
+      return shuffle([item, ...others.slice(0, choices - 1)], rng)
+    })
+    const makeable = RECIPES[book].filter((recipe) => canMix(wheels, recipe))
+    if (makeable.length === 1 && mix(wheels.map((wheel) => wheel[0])) !== mix(target)) return wheels
+  }
+}
+
+/** The mouse, the cheese and the landmarks all get their own square. */
+function makeMaze(fixer: Level, book: Level, rng: Rng): Puzzle {
+  const maze = pickOne(MAZES[book], rng)
+  const taken = maze.landmarks.map((l) => l.at)
+  const [least, most] = fixer === 'kid' ? [3, 5] : [6, 9]
+  const starts = [...routesFrom(maze, 0).keys()].filter((at) => !taken.includes(at))
+  const options = starts.flatMap((mouse) =>
+    [...routesFrom(maze, mouse)]
+      .filter(([cheese, route]) => !taken.includes(cheese) && route.length >= least && route.length <= most)
+      .map(([cheese]) => ({ mouse, cheese })),
+  )
+  return { kind: 'maze', maze, ...pickOne(options, rng) }
 }
 
 /** `fixer` sets how much there is to do on the gizmo; `book` sets how tricky the rules are. */
@@ -176,6 +270,15 @@ export function makePuzzle(kind: PuzzleKind, fixer: Level, book: Level, rng: Rng
       return { kind, sign: pickOne(keys(SIGNS), rng), calls: times(kid ? 3 : 5, () => pickOne(keys(ANIMALS), rng)) }
     case 'doodle':
       return { kind, doodles: shuffle(keys(DOODLES), rng).slice(0, book === 'kid' ? 1 : 2) }
+    case 'maze':
+      return makeMaze(fixer, book, rng)
+    case 'recipe':
+      return { kind, wheels: makeWheels(kid ? 3 : 4, book, rng) }
+    case 'sleepy': {
+      // Always at least one of each, so nobody gets away with only tapping.
+      const awake = shuffle(kid ? [true, false] : [true, false, rng() < 0.5], rng)
+      return { kind, faces: awake.map((a) => ({ awake: a, blanket: pickOne(keys(CHARMS), rng) })) }
+    }
   }
 }
 
@@ -194,5 +297,12 @@ export function solution(puzzle: Puzzle, book: Level): string[] {
       return book === 'kid'
         ? puzzle.doodles.map((d) => DOODLE_KID[d])
         : [DOODLE_SUMS[puzzle.doodles.reduce((sum, d) => sum + DOODLE_NUMBERS[d], 0)]]
+    case 'maze':
+      // The shortest way. Other ways are fine too: `reduce` works this out again after every step.
+      return routesFrom(puzzle.maze, puzzle.mouse).get(puzzle.cheese)!
+    case 'recipe':
+      return [mix(RECIPES[book].find((recipe) => canMix(puzzle.wheels, recipe))!)]
+    case 'sleepy':
+      return puzzle.faces.map((f) => (f.awake ? TAP : String(book === 'kid' ? LET_GO_KID : LET_GO_GROWNUP[f.blanket])))
   }
 }

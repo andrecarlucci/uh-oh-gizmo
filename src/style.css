@@ -583,6 +583,37 @@ legend {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.mazes {
+  /* Three on a row, or two on a phone, where three would be too small to follow. */
+  grid-template-columns: repeat(auto-fit, minmax(max(130px, 30%), 1fr));
+}
+.maze {
+  width: 100%;
+  max-width: 190px;
+}
+.maze rect {
+  fill: #eaf7dc;
+}
+.maze path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.maze text {
+  font-size: 13px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.maze .names text {
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.recipe {
+  font-size: clamp(1.1rem, 5vw, 1.6rem);
+  white-space: nowrap;
+}
 table {
   border-collapse: collapse;
   width: 100%;
@@ -606,10 +637,10 @@ td {
     display: block;
     padding: 0;
     max-width: none;
-    /* Two puzzles per page, so a book is two pages: one sheet when printed two pages per sheet. */
+    /* Two puzzles per page, so a book is four pages: one sheet when printed two per side, on both sides. */
     zoom: 0.78;
   }
-  .page:nth-of-type(3) {
+  .page:nth-of-type(2n + 3) {
     break-before: page;
   }
   .page {
@@ -618,6 +649,7 @@ td {
     margin-top: 14px;
   }
   .monster,
+  .maze,
   .ask {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;

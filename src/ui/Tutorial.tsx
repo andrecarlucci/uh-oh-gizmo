@@ -5,7 +5,7 @@ import { GizmoScene } from '../three/GizmoScene'
 import { BOOKS } from './books'
 import { BookPage } from './Manual'
 import { LANGS, TEXT, type BookText, type Lang } from './text'
-import { PRACTICE, practiceGame, practicePress, tutorialHash } from './practice'
+import { firstShown, PRACTICE, practiceGame, practicePress, tutorialHash } from './practice'
 
 /** Step 0 explains the roles, then one step per puzzle, then how to start a real game. */
 const LAST = PRACTICE.length + 1
@@ -30,6 +30,7 @@ export function Tutorial({ lang }: { lang: Lang }) {
   }
 
   const active = step - 1
+  const first = firstShown(active)
   const panel = game.panels[active]
   const solved = panel !== undefined && isSolved(panel)
   const list = step === 0 ? words.intro : words.end
@@ -77,11 +78,11 @@ export function Tutorial({ lang }: { lang: Lang }) {
         <span className="chip">🔧 {words.fixerSees}</span>
         <div className="view">
           <GizmoScene
-            game={game}
+            game={{ ...game, panels: game.panels.slice(first, first + 4) }}
             flipped={false}
             // Solving the last puzzle steps back, so the whole gizmo can dance.
-            focus={panel && game.status === 'playing' ? active : null}
-            onPress={(i, input) => i === active && press({ panel: i, input })}
+            focus={panel && game.status === 'playing' ? active - first : null}
+            onPress={(i, input) => first + i === active && press({ panel: active, input })}
           />
         </div>
       </section>

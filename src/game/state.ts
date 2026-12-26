@@ -1,3 +1,4 @@
+import { walk, type Direction } from './mazes'
 import { KINDS, makePuzzle, shuffle, solution, type Level, type Puzzle, type Rng } from './puzzles'
 
 export const MAX_OOPS = 3
@@ -37,9 +38,8 @@ export type GameAction =
 export const isSolved = (p: Panel) => p.progress >= p.solution.length
 
 export function newGame(settings: Settings, rng: Rng = Math.random): GameState {
-  // Kids get one of each puzzle; grown-ups get two extra on the back.
-  const kinds = shuffle(KINDS, rng)
-  if (settings.fixer === 'grownup') kinds.push(...shuffle(KINDS, rng).slice(0, 2))
+  // All different. Four fit on the front; grown-ups get two extra on the back.
+  const kinds = shuffle(KINDS, rng).slice(0, settings.fixer === 'kid' ? 4 : 6)
   return {
     settings,
     panels: kinds.map((kind) => {
@@ -51,6 +51,18 @@ export function newGame(settings: Settings, rng: Rng = Math.random): GameState {
     timeLeft: settings.timer,
     event: { id: 0, type: 'start', panel: null },
   }
+}
+
+/** The panel after a press, or null if the press was wrong. */
+function pressPanel(panel: Panel, input: string, book: Level): Panel | null {
+  const { puzzle } = panel
+  if (puzzle.kind !== 'maze') return panel.solution[panel.progress] === input ? { ...panel, progress: panel.progress + 1 } : null
+  // Any open way will do, so the rest of the route starts from wherever the mouse is now.
+  const mouse = walk(puzzle.maze, puzzle.mouse, input as Direction)
+  if (mouse === 'edge') return panel
+  if (mouse === 'wall') return null
+  const moved = { ...puzzle, mouse }
+  return { puzzle: moved, solution: solution(moved, book), progress: 0 }
 }
 
 export function reduce(state: GameState, action: GameAction): GameState {
@@ -68,22 +80,25 @@ export function reduce(state: GameState, action: GameAction): GameState {
   const panel = state.panels[action.panel]
   if (!panel || isSolved(panel)) return state
 
-  const update = (progress: number) => state.panels.map((p, i) => (i === action.panel ? { ...p, progress } : p))
+  const update = (next: Panel) => state.panels.map((p, i) => (i === action.panel ? next : p))
 
-  if (panel.solution[panel.progress] !== action.input) {
+  const next = pressPanel(panel, action.input, state.settings.book)
+  // Nothing moved: the mouse is at the edge of the grid.
+  if (next === panel) return state
+  if (!next) {
     const oops = state.oops + 1
     const lost = oops >= MAX_OOPS
     return {
       ...state,
       // An animal tune starts over; everything else lets you try the same step again.
-      panels: panel.puzzle.kind === 'echo' ? update(0) : state.panels,
+      panels: panel.puzzle.kind === 'echo' ? update({ ...panel, progress: 0 }) : state.panels,
       oops,
       status: lost ? 'lost' : 'playing',
       event: happened(lost ? 'lost' : 'oops', action.panel),
     }
   }
 
-  const panels = update(panel.progress + 1)
+  const panels = update(next)
   if (panels.every(isSolved)) return { ...state, panels, status: 'won', event: happened('won', action.panel) }
-  return { ...state, panels, event: happened(isSolved(panels[action.panel]) ? 'solved' : 'step', action.panel) }
+  return { ...state, panels, event: happened(isSolved(next) ? 'solved' : 'step', action.panel) }
 }

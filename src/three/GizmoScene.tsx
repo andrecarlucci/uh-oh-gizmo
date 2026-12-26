@@ -173,7 +173,14 @@ function Gizmo({ game, flipped, onPress }: Omit<Props, 'focus'>) {
 export function GizmoScene({ focus, ...props }: Props) {
   const { status } = props.game
   return (
-    <Canvas flat shadows="percentage" dpr={[1, 2]} camera={{ fov: FOV, position: [0, 0, 10] }}>
+    <Canvas
+      // A long press on the sleepy button must not open a menu.
+      onContextMenu={(e) => e.preventDefault()}
+      flat
+      shadows="percentage"
+      dpr={[1, 2]}
+      camera={{ fov: FOV, position: [0, 0, 10] }}
+    >
       {focus === undefined ? <FitCamera /> : <GuideCamera focus={focus} />}
       <hemisphereLight args={['#ffffff', '#ffd9a0', 1.6]} />
       <directionalLight position={[3, 5, 8]} intensity={2} castShadow shadow-mapSize={[1024, 1024]} />
@@ -182,6 +189,8 @@ export function GizmoScene({ focus, ...props }: Props) {
       {status !== 'playing' && <Burst kind={status} />}
       {focus === undefined && (
         <OrbitControls
+          // Lets the sleepy button hold the gizmo still.
+          makeDefault
           enablePan={false}
           enableZoom={false}
           minPolarAngle={Math.PI / 3}
