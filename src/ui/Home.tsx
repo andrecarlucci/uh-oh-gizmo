@@ -2,6 +2,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import type { Settings } from '../game/state'
 import { BOOKS, bookHash, bookUrl } from './books'
 import { playUrl } from './playLink'
+import { tutorialHash } from './practice'
 import { LANGS, TEXT, type Lang } from './text'
 
 interface ChoiceProps<T> {
@@ -48,6 +49,10 @@ export function Home({ settings, onChange, lang, onLang, onStart }: Props) {
           One of you is the <b>Fixer</b> and sees the gizmo. The other is the <b>Helper</b> and reads the book. No
           peeking! Talk fast, fix it, and stay goo-free.
         </p>
+        <a className="learn" href={tutorialHash(lang)}>
+          <strong>🎓 New here? Learn to play</strong>
+          <span>Try each puzzle once, with no goo</span>
+        </a>
       </header>
 
       <Choice

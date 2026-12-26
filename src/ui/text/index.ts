@@ -1,9 +1,9 @@
-import type { Action, Animal, Charm, Level, Snack, Top, WireRuleId } from '../../game/puzzles'
+import type { Action, Animal, Charm, Level, PuzzleKind, Snack, Top, WireRuleId } from '../../game/puzzles'
 import { en } from './en'
 import { nl } from './nl'
 import { ptBR } from './pt-BR'
 
-/** Every word in the Helper's book. A missing translation fails the type check. */
+/** Every word in the Helper's book and the tutorial. A missing translation fails the type check. */
 export interface BookText {
   /** The language's own name, for the picker. */
   language: string
@@ -38,6 +38,26 @@ export interface BookText {
     restart: string
   }
   doodle: { title: string; ask: Record<Level, string>; how: Record<Level, string> }
+  tutorial: {
+    title: string
+    leave: string
+    back: string
+    next: string
+    skip: string
+    start: string
+    play: string
+    fixer: string
+    helper: string
+    fixerSees: string
+    helperSees: string
+    intro: { title: string; points: string[] }
+    /** What the Fixer says about the gizmo in `ui/practice.ts`. A new line follows each right answer. */
+    fixerSays: Record<PuzzleKind, string[]>
+    todo: Record<PuzzleKind, string>
+    solved: string
+    oops: string
+    end: { title: string; points: string[] }
+  }
 }
 
 export const TEXT = { en, nl, 'pt-BR': ptBR } satisfies Record<string, BookText>

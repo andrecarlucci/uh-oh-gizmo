@@ -10,6 +10,7 @@ import {
   ECHO_GROWNUP,
   ECHO_KID,
   EYES,
+  KINDS,
   MONSTER_GROWNUP,
   MONSTER_KID,
   SIGNS,
@@ -19,6 +20,7 @@ import {
   type Doodle,
   type Eyes,
   type Level,
+  type PuzzleKind,
   type Top,
 } from '../game/puzzles'
 import { BOOKS, bookHash } from './books'
@@ -69,38 +71,15 @@ function Page({ title, askFixer, ask, children }: { title: string; askFixer: str
   )
 }
 
-export function Manual({ lang, level }: { lang: Lang; level: Level }) {
+/** One puzzle's page. The tutorial shows these too. */
+export function BookPage({ kind, lang, level }: { kind: PuzzleKind; lang: Lang; level: Level }) {
   const kid = level === 'kid'
-  const book = BOOKS[level]
-  const other = kid ? 'grownup' : 'kid'
   const t: BookText = TEXT[lang]
   const act = (action: keyof typeof ACTIONS) => <Answer emoji={ACTIONS[action].emoji} name={t.actions[action]} />
   const beast = (animal: keyof typeof ANIMALS) => <Answer emoji={ANIMALS[animal].emoji} name={t.animals[animal]} />
   const eat = (snack: keyof typeof SNACKS) => <Answer emoji={SNACKS[snack].emoji} name={t.snacks[snack]} />
-  return (
-    <main className="manual" lang={lang}>
-      <header style={{ background: book.color }}>
-        <nav className="languages no-print" aria-label={t.pickLanguage}>
-          {LANGS.map((l) => (
-            <a key={l} href={bookHash(l, level)} lang={l} aria-current={l === lang ? 'page' : undefined}>
-              {TEXT[l].language}
-            </a>
-          ))}
-        </nav>
-        <h1>
-          {book.emoji} {t.heading(t.books[level])}
-        </h1>
-        <p>{t.intro}</p>
-        <p className="no-print">
-          <button className="plain" onClick={() => window.print()}>
-            🖨️ {t.print}
-          </button>{' '}
-          <a href={bookHash(lang, other)}>
-            {t.wrongBook(t.books[other])} {BOOKS[other].emoji}
-          </a>
-        </p>
-      </header>
-
+  const pages: Record<PuzzleKind, ReactNode> = {
+    wires: (
       <Page title={`✂️ ${t.wires.title}`} askFixer={t.askFixer} ask={t.wires.ask}>
         <p>{t.wires.how[level]}</p>
         <ol className="rules">
@@ -118,7 +97,8 @@ export function Manual({ lang, level }: { lang: Lang; level: Level }) {
             .join('  ')}
         </p>
       </Page>
-
+    ),
+    monster: (
       <Page title={`👾 ${t.monster.title}`} askFixer={t.askFixer} ask={t.monster.ask[level]}>
         <p>{t.monster.how}</p>
         {kid ? (
@@ -158,7 +138,8 @@ export function Manual({ lang, level }: { lang: Lang; level: Level }) {
           </table>
         )}
       </Page>
-
+    ),
+    echo: (
       <Page title={`🎶 ${t.echo.title}`} askFixer={t.askFixer} ask={t.echo.ask[level]}>
         <p>{t.echo.how}</p>
         <table>
@@ -190,7 +171,8 @@ export function Manual({ lang, level }: { lang: Lang; level: Level }) {
           {t.echo.restart}
         </p>
       </Page>
-
+    ),
+    doodle: (
       <Page title={`✏️ ${t.doodle.title}`} askFixer={t.askFixer} ask={t.doodle.ask[level]}>
         <p>{t.doodle.how[level]}</p>
         <ul className="cards four">
@@ -211,6 +193,41 @@ export function Manual({ lang, level }: { lang: Lang; level: Level }) {
           </ul>
         )}
       </Page>
+    ),
+  }
+  return pages[kind]
+}
+
+export function Manual({ lang, level }: { lang: Lang; level: Level }) {
+  const book = BOOKS[level]
+  const other = level === 'kid' ? 'grownup' : 'kid'
+  const t: BookText = TEXT[lang]
+  return (
+    <main className="manual" lang={lang}>
+      <header style={{ background: book.color }}>
+        <nav className="languages no-print" aria-label={t.pickLanguage}>
+          {LANGS.map((l) => (
+            <a key={l} href={bookHash(l, level)} lang={l} aria-current={l === lang ? 'page' : undefined}>
+              {TEXT[l].language}
+            </a>
+          ))}
+        </nav>
+        <h1>
+          {book.emoji} {t.heading(t.books[level])}
+        </h1>
+        <p>{t.intro}</p>
+        <p className="no-print">
+          <button className="plain" onClick={() => window.print()}>
+            🖨️ {t.print}
+          </button>{' '}
+          <a href={bookHash(lang, other)}>
+            {t.wrongBook(t.books[other])} {BOOKS[other].emoji}
+          </a>
+        </p>
+      </header>
+      {KINDS.map((kind) => (
+        <BookPage key={kind} kind={kind} lang={lang} level={level} />
+      ))}
     </main>
   )
 }

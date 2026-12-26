@@ -7,12 +7,15 @@ import { Home } from './ui/Home'
 import { parseBookHash } from './ui/books'
 import { Manual } from './ui/Manual'
 import { parsePlayHash, playHash } from './ui/playLink'
+import { parseTutorialHash } from './ui/practice'
 import { Ready } from './ui/Ready'
 import { detectLang } from './ui/text'
 
 // Loaded on demand, so the helper's device never downloads the 3D engine.
 const loadPlay = () => import('./ui/Play')
 const Play = lazy(() => loadPlay().then((m) => ({ default: m.Play })))
+const Tutorial = lazy(() => import('./ui/Tutorial').then((m) => ({ default: m.Tutorial })))
+const loading = <p className="loading">Winding up the gizmo…</p>
 
 function useHash() {
   const [hash, setHash] = useState(location.hash)
@@ -30,10 +33,11 @@ function App() {
   const [lang, setLang] = useState(() => detectLang(navigator.languages))
   const [playing, setPlaying] = useState(false)
 
-  // A deploy removes the old files, so a page opened before it cannot load the game. Reload into the same setup.
+  // A deploy removes the old files, so a page opened before it cannot load the game. Reload into the same setup,
+  // or into the tutorial if that is what was opening.
   useEffect(() => {
     const reload = () => {
-      location.replace(playHash(settings))
+      if (!parseTutorialHash(location.hash, [])) location.replace(playHash(settings))
       location.reload()
     }
     window.addEventListener('vite:preloadError', reload)
@@ -42,9 +46,16 @@ function App() {
 
   const book = parseBookHash(hash, navigator.languages)
   if (book) return <Manual {...book} />
+  const tutorial = parseTutorialHash(hash, navigator.languages)
+  if (tutorial)
+    return (
+      <Suspense fallback={loading}>
+        <Tutorial {...tutorial} />
+      </Suspense>
+    )
   if (playing)
     return (
-      <Suspense fallback={<p className="loading">Winding up the gizmo…</p>}>
+      <Suspense fallback={loading}>
         <Play settings={settings} onExit={() => setPlaying(false)} />
       </Suspense>
     )

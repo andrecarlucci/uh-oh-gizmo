@@ -31,6 +31,21 @@ function FitCamera() {
   return null
 }
 
+/** Glides to one panel, or back to the whole gizmo when `focus` is null. */
+function GuideCamera({ focus }: { focus: number | null }) {
+  useFrame(({ camera, size }, dt) => {
+    const tan = Math.tan(MathUtils.degToRad(FOV / 2))
+    const aspect = size.width / size.height
+    const [x, y, z] = focus === null ? [0, 0, 0.9] : SPOTS[focus].position
+    const [halfWidth, halfHeight] = focus === null ? [2.7, 3.1] : [1.1, 1.1]
+    const distance = Math.max(halfWidth / (tan * aspect), halfHeight / tan) + z
+    const glide = (from: number, to: number) => (calm ? to : MathUtils.damp(from, to, 5, dt))
+    const at = camera.position
+    at.set(glide(at.x, x), glide(at.y, y), glide(at.z, distance))
+  })
+  return null
+}
+
 const CONFETTI = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#9b5de5', '#ff9f1c']
 const GOO = ['#7ae582', '#4cc96b', '#a3f7a0']
 
@@ -90,9 +105,11 @@ interface Props {
   game: GameState
   flipped: boolean
   onPress: (panel: number, input: string) => void
+  /** For the tutorial: the front panel to zoom in on, or null for all of them. Leave out to let the player spin it. */
+  focus?: number | null
 }
 
-function Gizmo({ game, flipped, onPress }: Props) {
+function Gizmo({ game, flipped, onPress }: Omit<Props, 'focus'>) {
   const body = useRef<Group>(null)
   const shake = useRef(0)
   const { id, type } = game.event
@@ -153,23 +170,25 @@ function Gizmo({ game, flipped, onPress }: Props) {
   )
 }
 
-export function GizmoScene(props: Props) {
+export function GizmoScene({ focus, ...props }: Props) {
   const { status } = props.game
   return (
     <Canvas flat shadows="percentage" dpr={[1, 2]} camera={{ fov: FOV, position: [0, 0, 10] }}>
-      <FitCamera />
+      {focus === undefined ? <FitCamera /> : <GuideCamera focus={focus} />}
       <hemisphereLight args={['#ffffff', '#ffd9a0', 1.6]} />
       <directionalLight position={[3, 5, 8]} intensity={2} castShadow shadow-mapSize={[1024, 1024]} />
       <directionalLight position={[-3, 3, -8]} intensity={1.4} />
       <Gizmo {...props} />
       {status !== 'playing' && <Burst kind={status} />}
-      <OrbitControls
-        enablePan={false}
-        enableZoom={false}
-        minPolarAngle={Math.PI / 3}
-        maxPolarAngle={(Math.PI * 2) / 3}
-        rotateSpeed={0.7}
-      />
+      {focus === undefined && (
+        <OrbitControls
+          enablePan={false}
+          enableZoom={false}
+          minPolarAngle={Math.PI / 3}
+          maxPolarAngle={(Math.PI * 2) / 3}
+          rotateSpeed={0.7}
+        />
+      )}
     </Canvas>
   )
 }
