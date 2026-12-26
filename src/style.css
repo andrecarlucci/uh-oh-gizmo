@@ -94,12 +94,13 @@ legend {
   padding: 0 0 8px;
 }
 .options {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 .option {
+  /* Equal widths on one row; wraps only when the longest words do not fit. */
+  flex: 1 1 0;
   display: grid;
   align-content: start;
   gap: 2px;
@@ -245,6 +246,23 @@ legend {
 }
 .manual header h1 {
   font-size: clamp(1.8rem, 6vw, 2.6rem);
+}
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.languages a {
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.languages a[aria-current] {
+  background: var(--ink);
+  color: #fff;
 }
 .page {
   background: var(--paper);

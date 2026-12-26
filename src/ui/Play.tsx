@@ -3,6 +3,7 @@ import { isMuted, setMuted, sounds } from '../audio'
 import { MAX_OOPS, newGame, reduce, type GameState, type Settings } from '../game/state'
 import { GizmoScene } from '../three/GizmoScene'
 import { BOOKS } from './books'
+import { TEXT } from './text'
 
 declare global {
   interface Window {
@@ -85,7 +86,7 @@ export function Play({ settings, onExit }: { settings: Settings; onExit: () => v
 
       <footer className="hud bottom">
         <span className="chip" style={{ background: book.color }}>
-          {book.emoji} Use the {book.name}
+          {book.emoji} Use the {TEXT.en.books[settings.book]}
         </span>
         {game.panels.length > 4 && (
           <button className="chip" onClick={() => setFlipped(!flipped)}>

@@ -18,9 +18,16 @@ pnpm build   # static site in dist/, works on any static host
 - `src/game/state.ts`: one round (progress, oopses, timer) as a pure reducer.
 - `src/three/`: the 3D gizmo and its puzzle panels.
 - `src/ui/`: home, play screen and manual.
+- `src/ui/text/`: the words of the Helper's book in English, Dutch and Brazilian Portuguese. The Fixer's screens are
+  in English.
 
 ## Add a puzzle
 
 1. In `puzzles.ts`: add its shape to `Puzzle` and `KINDS`, then a case in `makePuzzle` and `solution`.
 2. In `panels.tsx`: add a component that calls `onPress(input)`.
 3. In `Manual.tsx`: add a page for both books, built from the same tables.
+4. In `src/ui/text/`: add its words to `BookText` and to every language. The type check lists what is missing.
+
+## Add a language
+
+Copy `src/ui/text/en.ts`, translate it, and add it to `TEXT` in `src/ui/text/index.ts`. The pickers find it there.

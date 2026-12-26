@@ -1,6 +1,7 @@
 import { QRCodeSVG } from 'qrcode.react'
 import type { Settings } from '../game/state'
 import { BOOKS, bookHash, bookUrl } from './books'
+import { LANGS, TEXT, type Lang } from './text'
 
 interface ChoiceProps<T> {
   label: string
@@ -29,10 +30,13 @@ function Choice<T extends string | number | null>({ label, value, options, onCha
 interface Props {
   settings: Settings
   onChange: (settings: Settings) => void
+  /** Language of the Helper's book. The Fixer's screens are in English. */
+  lang: Lang
+  onLang: (lang: Lang) => void
   onStart: () => void
 }
 
-export function Home({ settings, onChange, onStart }: Props) {
+export function Home({ settings, onChange, lang, onLang, onStart }: Props) {
   const book = BOOKS[settings.book]
   const onlyHere = ['localhost', '127.0.0.1'].includes(location.hostname)
   return (
@@ -64,6 +68,12 @@ export function Home({ settings, onChange, onStart }: Props) {
         ]}
       />
       <Choice
+        label="💬 Book language"
+        value={lang}
+        onChange={onLang}
+        options={LANGS.map((l) => ({ value: l, title: TEXT[l].language, hint: TEXT[l].books[settings.book] }))}
+      />
+      <Choice
         label="⏰ Timer"
         value={settings.timer}
         onChange={(timer) => onChange({ ...settings, timer })}
@@ -75,14 +85,14 @@ export function Home({ settings, onChange, onStart }: Props) {
       />
 
       <section className="share">
-        <QRCodeSVG value={bookUrl(settings.book)} size={116} marginSize={2} />
+        <QRCodeSVG value={bookUrl(lang, settings.book)} size={116} marginSize={2} />
         <div>
           <h2>
-            Helper: open the {book.name} {book.emoji}
+            Helper: open the {TEXT.en.books[settings.book]} {book.emoji}
           </h2>
           <p>
             Scan this with a second device, or{' '}
-            <a href={bookHash(settings.book)} target="_blank" rel="noreferrer">
+            <a href={bookHash(lang, settings.book)} target="_blank" rel="noreferrer">
               open it here to print
             </a>
             .

@@ -9,17 +9,19 @@ export type Rng = () => number
 // ---------- Wires ----------
 
 export const CHARMS = {
-  heart: { emoji: '❤️', name: 'heart', color: '#ef476f' },
-  drop: { emoji: '💧', name: 'drop', color: '#2f9be8' },
-  star: { emoji: '⭐', name: 'star', color: '#ffc21a' },
-  clover: { emoji: '🍀', name: 'clover', color: '#3aaf5c' },
-  moon: { emoji: '🌙', name: 'moon', color: '#8b5cf6' },
+  heart: { emoji: '❤️', color: '#ef476f' },
+  drop: { emoji: '💧', color: '#2f9be8' },
+  star: { emoji: '⭐', color: '#ffc21a' },
+  clover: { emoji: '🍀', color: '#3aaf5c' },
+  moon: { emoji: '🌙', color: '#8b5cf6' },
 } as const
 export type Charm = keyof typeof CHARMS
 
+export type WireRuleId = 'anyStar' | 'noStar' | 'manyHearts' | 'noDrop' | 'starLast' | 'otherwise'
+
+/** The words for each rule are in `ui/text`, by id. Change what a rule does and its text must change in every language. */
 interface WireRule {
-  when: string
-  cut: string
+  id: WireRuleId
   test: (wires: Charm[]) => boolean
   pick: (wires: Charm[]) => number
 }
@@ -29,48 +31,23 @@ const count = (wires: Charm[], charm: Charm) => wires.filter((w) => w === charm)
 /** Checked in order: the first rule that is true wins. The last rule is always true. */
 export const WIRE_RULES: Record<Level, WireRule[]> = {
   kid: [
-    {
-      when: 'Is there a ⭐ wire?',
-      cut: 'Cut the ⭐ wire. (Two stars? Cut the higher one.)',
-      test: (w) => w.includes('star'),
-      pick: (w) => w.indexOf('star'),
-    },
-    { when: 'No ⭐ at all?', cut: 'Cut the bottom wire.', test: () => true, pick: (w) => w.length - 1 },
+    { id: 'anyStar', test: (w) => w.includes('star'), pick: (w) => w.indexOf('star') },
+    { id: 'noStar', test: () => true, pick: (w) => w.length - 1 },
   ],
   grownup: [
-    {
-      when: 'Two or more ❤️ wires?',
-      cut: 'Cut the lowest ❤️ wire.',
-      test: (w) => count(w, 'heart') >= 2,
-      pick: (w) => w.lastIndexOf('heart'),
-    },
-    {
-      when: 'Otherwise, no 💧 wires at all?',
-      cut: 'Cut the second wire from the top.',
-      test: (w) => !w.includes('drop'),
-      pick: () => 1,
-    },
-    {
-      when: 'Otherwise, is the bottom wire ⭐?',
-      cut: 'Cut the top wire.',
-      test: (w) => w[w.length - 1] === 'star',
-      pick: () => 0,
-    },
-    {
-      when: 'None of those?',
-      cut: 'Cut the lowest 💧 wire.',
-      test: () => true,
-      pick: (w) => w.lastIndexOf('drop'),
-    },
+    { id: 'manyHearts', test: (w) => count(w, 'heart') >= 2, pick: (w) => w.lastIndexOf('heart') },
+    { id: 'noDrop', test: (w) => !w.includes('drop'), pick: () => 1 },
+    { id: 'starLast', test: (w) => w[w.length - 1] === 'star', pick: () => 0 },
+    { id: 'otherwise', test: () => true, pick: (w) => w.lastIndexOf('drop') },
   ],
 }
 
 // ---------- Monsters ----------
 
 export const ACTIONS = {
-  feed: { emoji: '🍪', name: 'Feed it' },
-  tickle: { emoji: '🪶', name: 'Tickle it' },
-  sing: { emoji: '🎵', name: 'Sing to it' },
+  feed: { emoji: '🍪' },
+  tickle: { emoji: '🪶' },
+  sing: { emoji: '🎵' },
 } as const
 export type Action = keyof typeof ACTIONS
 
@@ -93,10 +70,10 @@ export const MONSTER_GROWNUP: Record<Top, Record<Eyes, Action>> = {
 // ---------- Animal echo ----------
 
 export const ANIMALS = {
-  frog: { emoji: '🐸', name: 'Frog', color: '#7bd389', note: 262 },
-  cat: { emoji: '🐱', name: 'Cat', color: '#ffb35c', note: 392 },
-  duck: { emoji: '🦆', name: 'Duck', color: '#7cc6fe', note: 523 },
-  cow: { emoji: '🐮', name: 'Cow', color: '#f7a1c4', note: 175 },
+  frog: { emoji: '🐸', color: '#7bd389', note: 262 },
+  cat: { emoji: '🐱', color: '#ffb35c', note: 392 },
+  duck: { emoji: '🦆', color: '#7cc6fe', note: 523 },
+  cow: { emoji: '🐮', color: '#f7a1c4', note: 175 },
 } as const
 export type Animal = keyof typeof ANIMALS
 
@@ -112,10 +89,10 @@ export const ECHO_GROWNUP: Record<Sign, Record<Animal, Animal>> = {
 // ---------- Doodles ----------
 
 export const SNACKS = {
-  pizza: { emoji: '🍕', name: 'Pizza' },
-  banana: { emoji: '🍌', name: 'Banana' },
-  cheese: { emoji: '🧀', name: 'Cheese' },
-  donut: { emoji: '🍩', name: 'Donut' },
+  pizza: { emoji: '🍕' },
+  banana: { emoji: '🍌' },
+  cheese: { emoji: '🧀' },
+  donut: { emoji: '🍩' },
 } as const
 export type Snack = keyof typeof SNACKS
 

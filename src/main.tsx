@@ -4,7 +4,9 @@ import { unlockAudio } from './audio'
 import { DEFAULT_SETTINGS } from './game/state'
 import './style.css'
 import { Home } from './ui/Home'
+import { parseBookHash } from './ui/books'
 import { Manual } from './ui/Manual'
+import { detectLang } from './ui/text'
 
 // Loaded on demand, so the helper's device never downloads the 3D engine.
 const loadPlay = () => import('./ui/Play')
@@ -23,9 +25,11 @@ function useHash() {
 function App() {
   const hash = useHash()
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
+  const [lang, setLang] = useState(() => detectLang(navigator.languages))
   const [playing, setPlaying] = useState(false)
 
-  if (hash.startsWith('#/manual')) return <Manual level={hash.endsWith('/grownup') ? 'grownup' : 'kid'} />
+  const book = parseBookHash(hash, navigator.languages)
+  if (book) return <Manual {...book} />
   if (playing)
     return (
       <Suspense fallback={<p className="loading">Winding up the gizmo…</p>}>
@@ -36,6 +40,8 @@ function App() {
     <Home
       settings={settings}
       onChange={setSettings}
+      lang={lang}
+      onLang={setLang}
       onStart={() => {
         unlockAudio()
         setPlaying(true)

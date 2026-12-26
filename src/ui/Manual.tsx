@@ -16,15 +16,13 @@ import {
   SNACKS,
   TOPS,
   WIRE_RULES,
-  type Action,
-  type Animal,
   type Doodle,
   type Eyes,
   type Level,
-  type Snack,
   type Top,
 } from '../game/puzzles'
 import { BOOKS, bookHash } from './books'
+import { LANGS, TEXT, type BookText, type Lang } from './text'
 
 const keys = <T extends object>(o: T) => Object.keys(o) as (keyof T)[]
 
@@ -53,84 +51,82 @@ function MonsterIcon({ eyes, top }: { eyes?: Eyes; top?: Top }) {
   )
 }
 
-const Do = ({ action }: { action: Action }) => (
+const Answer = ({ emoji, name }: { emoji: string; name: string }) => (
   <span className="answer">
-    {ACTIONS[action].emoji} {ACTIONS[action].name}
-  </span>
-)
-const Eat = ({ snack }: { snack: Snack }) => (
-  <span className="answer">
-    {SNACKS[snack].emoji} {SNACKS[snack].name}
-  </span>
-)
-const Beast = ({ animal }: { animal: Animal }) => (
-  <span className="answer">
-    {ANIMALS[animal].emoji} {ANIMALS[animal].name}
+    {emoji} {name}
   </span>
 )
 
-function Page({ title, ask, children }: { title: string; ask: string; children: ReactNode }) {
+function Page({ title, askFixer, ask, children }: { title: string; askFixer: string; ask: string; children: ReactNode }) {
   return (
     <article className="page">
       <h2>{title}</h2>
       <p className="ask">
-        <b>Ask the Fixer:</b> {ask}
+        <b>{askFixer}</b> {ask}
       </p>
       {children}
     </article>
   )
 }
 
-export function Manual({ level }: { level: Level }) {
+export function Manual({ lang, level }: { lang: Lang; level: Level }) {
   const kid = level === 'kid'
   const book = BOOKS[level]
   const other = kid ? 'grownup' : 'kid'
+  const t: BookText = TEXT[lang]
+  const act = (action: keyof typeof ACTIONS) => <Answer emoji={ACTIONS[action].emoji} name={t.actions[action]} />
+  const beast = (animal: keyof typeof ANIMALS) => <Answer emoji={ANIMALS[animal].emoji} name={t.animals[animal]} />
+  const eat = (snack: keyof typeof SNACKS) => <Answer emoji={SNACKS[snack].emoji} name={t.snacks[snack]} />
   return (
-    <main className="manual">
+    <main className="manual" lang={lang}>
       <header style={{ background: book.color }}>
+        <nav className="languages no-print" aria-label={t.pickLanguage}>
+          {LANGS.map((l) => (
+            <a key={l} href={bookHash(l, level)} lang={l} aria-current={l === lang ? 'page' : undefined}>
+              {TEXT[l].language}
+            </a>
+          ))}
+        </nav>
         <h1>
-          {book.emoji} The {book.name}
+          {book.emoji} {t.heading(t.books[level])}
         </h1>
-        <p>You are the Helper. Read this, ask questions, and tell the Fixer what to do. Three oopses and it goes SPLAT!</p>
+        <p>{t.intro}</p>
         <p className="no-print">
           <button className="plain" onClick={() => window.print()}>
-            🖨️ Print
+            🖨️ {t.print}
           </button>{' '}
-          <a href={bookHash(other)}>
-            Wrong book? Open the {BOOKS[other].name} {BOOKS[other].emoji}
+          <a href={bookHash(lang, other)}>
+            {t.wrongBook(t.books[other])} {BOOKS[other].emoji}
           </a>
         </p>
       </header>
 
-      <Page title="✂️ Wires" ask="“Which pictures are on the wires, from top to bottom?”">
-        <p>{kid ? 'Cut just one wire.' : 'Cut just one wire. Go down the list and stop at the first yes.'}</p>
+      <Page title={`✂️ ${t.wires.title}`} askFixer={t.askFixer} ask={t.wires.ask}>
+        <p>{t.wires.how[level]}</p>
         <ol className="rules">
-          {WIRE_RULES[level].map((rule) => (
-            <li key={rule.when}>
-              <b>{rule.when}</b>
-              <span>👉 {rule.cut}</span>
+          {WIRE_RULES[level].map(({ id }) => (
+            <li key={id}>
+              <b>{t.wires.rules[id].when}</b>
+              <span>👉 {t.wires.rules[id].cut}</span>
             </li>
           ))}
         </ol>
         <p className="fine">
-          The pictures:{' '}
+          {t.wires.pictures}{' '}
           {keys(CHARMS)
-            .map((c) => `${CHARMS[c].emoji} ${CHARMS[c].name}`)
+            .map((c) => `${CHARMS[c].emoji} ${t.charms[c]}`)
             .join('  ')}
         </p>
       </Page>
 
-      <Page
-        title="👾 Moody monsters"
-        ask={kid ? '“How many eyes does it have?”' : '“How many eyes, and what is on its head?”'}
-      >
-        <p>Another monster pops up after each right answer. Its color does not matter.</p>
+      <Page title={`👾 ${t.monster.title}`} askFixer={t.askFixer} ask={t.monster.ask[level]}>
+        <p>{t.monster.how}</p>
         {kid ? (
           <ul className="cards three">
             {EYES.map((eyes) => (
               <li key={eyes}>
                 <MonsterIcon eyes={eyes} />
-                <Do action={MONSTER_KID[eyes]} />
+                {act(MONSTER_KID[eyes])}
               </li>
             ))}
           </ul>
@@ -151,12 +147,10 @@ export function Manual({ level }: { level: Level }) {
                 <tr key={top}>
                   <th>
                     <MonsterIcon top={top} />
-                    {top}
+                    {t.tops[top]}
                   </th>
                   {EYES.map((eyes) => (
-                    <td key={eyes}>
-                      <Do action={MONSTER_GROWNUP[top][eyes]} />
-                    </td>
+                    <td key={eyes}>{act(MONSTER_GROWNUP[top][eyes])}</td>
                   ))}
                 </tr>
               ))}
@@ -165,61 +159,45 @@ export function Manual({ level }: { level: Level }) {
         )}
       </Page>
 
-      <Page
-        title="🎶 Mixed-up animals"
-        ask={
-          kid
-            ? '“Press ▶. Which animals light up, in order?”'
-            : '“Is there a ☀️ or a 🌙? Press ▶. Which animals light up, in order?”'
-        }
-      >
-        <p>The animals are mixed up! Swap each one, then press the new ones in the same order.</p>
+      <Page title={`🎶 ${t.echo.title}`} askFixer={t.askFixer} ask={t.echo.ask[level]}>
+        <p>{t.echo.how}</p>
         <table>
           <thead>
             <tr>
-              <th>It lights up</th>
+              <th>{t.echo.lights}</th>
               {kid ? (
-                <th>Press</th>
+                <th>{t.echo.press}</th>
               ) : (
-                keys(SIGNS).map((sign) => <th key={sign}>Press if {SIGNS[sign]}</th>)
+                keys(SIGNS).map((sign) => <th key={sign}>{t.echo.pressIf(SIGNS[sign])}</th>)
               )}
             </tr>
           </thead>
           <tbody>
             {keys(ANIMALS).map((animal) => (
               <tr key={animal}>
-                <th>
-                  <Beast animal={animal} />
-                </th>
+                <th>{beast(animal)}</th>
                 {kid ? (
-                  <td>
-                    <Beast animal={ECHO_KID[animal]} />
-                  </td>
+                  <td>{beast(ECHO_KID[animal])}</td>
                 ) : (
-                  keys(SIGNS).map((sign) => (
-                    <td key={sign}>
-                      <Beast animal={ECHO_GROWNUP[sign][animal]} />
-                    </td>
-                  ))
+                  keys(SIGNS).map((sign) => <td key={sign}>{beast(ECHO_GROWNUP[sign][animal])}</td>)
                 )}
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="fine">{kid && "Ignore the ☀️ or 🌙. "}Oops? The tune starts again from the first animal.</p>
+        <p className="fine">
+          {kid && `${t.echo.ignoreSign} `}
+          {t.echo.restart}
+        </p>
       </Page>
 
-      <Page title="✏️ Doodles" ask={kid ? '“What does the doodle look like?”' : '“What do the two doodles look like?”'}>
-        <p>
-          {kid
-            ? 'Find the same doodle here, then press its snack.'
-            : 'Find both doodles, add their numbers together, then press the snack for the total.'}
-        </p>
+      <Page title={`✏️ ${t.doodle.title}`} askFixer={t.askFixer} ask={t.doodle.ask[level]}>
+        <p>{t.doodle.how[level]}</p>
         <ul className="cards four">
           {keys(DOODLES).map((doodle) => (
             <li key={doodle}>
               <DoodleIcon doodle={doodle} />
-              {kid ? <Eat snack={DOODLE_KID[doodle]} /> : <span className="number">{DOODLE_NUMBERS[doodle]}</span>}
+              {kid ? eat(DOODLE_KID[doodle]) : <span className="number">{DOODLE_NUMBERS[doodle]}</span>}
             </li>
           ))}
         </ul>
@@ -227,7 +205,7 @@ export function Manual({ level }: { level: Level }) {
           <ul className="sums">
             {Object.entries(DOODLE_SUMS).map(([sum, snack]) => (
               <li key={sum}>
-                <b>{sum}</b> <Eat snack={snack} />
+                <b>{sum}</b> {eat(snack)}
               </li>
             ))}
           </ul>
