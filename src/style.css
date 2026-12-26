@@ -1,0 +1,377 @@
+:root {
+  --ink: #3b2a55;
+  --paper: #fff9ee;
+  --grape: #7a4fd0;
+  --line: #e2d6f3;
+  color-scheme: light;
+  font-family: ui-rounded, 'Arial Rounded MT Bold', 'Nunito', system-ui, sans-serif;
+  color: var(--ink);
+  line-height: 1.4;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #ffe9b8;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(2.2rem, 8vw, 3.4rem);
+  line-height: 1.05;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+a {
+  color: #5a2fb5;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.big,
+.plain {
+  border: 0;
+  border-radius: 16px;
+  padding: 14px 22px;
+  font-weight: 700;
+}
+.big {
+  background: var(--grape);
+  color: #fff;
+  font-size: 1.25rem;
+  box-shadow: 0 5px 0 #4f2f94;
+}
+.big:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #4f2f94;
+}
+.plain {
+  background: #fff;
+  border: 2px solid var(--line);
+  padding: 10px 16px;
+}
+.loading {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+}
+
+/* Home */
+.home {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 28px 18px 40px;
+  display: grid;
+  gap: 20px;
+}
+.home header {
+  display: grid;
+  gap: 10px;
+}
+.home header p {
+  font-size: 1.1rem;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+legend {
+  font-weight: 700;
+  font-size: 1.15rem;
+  padding: 0 0 8px;
+}
+.options {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+}
+.option {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px;
+  background: var(--paper);
+  border: 3px solid transparent;
+  border-radius: 16px;
+  cursor: pointer;
+}
+.option.on {
+  border-color: var(--grape);
+  background: #fff;
+}
+.option:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.option span {
+  font-size: 0.9rem;
+}
+.share {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  background: var(--paper);
+  border-radius: 20px;
+  padding: 16px;
+}
+.share svg {
+  flex: none;
+  border-radius: 8px;
+}
+.share h2 {
+  font-size: 1.1rem;
+}
+.note {
+  font-size: 0.85rem;
+  margin-top: 6px;
+}
+
+/* Play */
+.play {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, #fff4d6, #ffcf7a);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hud {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) 10px 10px;
+  pointer-events: none;
+}
+.hud.bottom {
+  inset: auto 0 0;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.hud button {
+  pointer-events: auto;
+}
+.chip {
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  padding: 9px 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.oops.unused {
+  filter: grayscale(1);
+  opacity: 0.3;
+}
+.hurry {
+  background: #ef476f;
+  color: #fff;
+}
+.ending {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  translate: -50% 0;
+  width: min(92vw, 460px);
+  display: grid;
+  gap: 10px;
+  text-align: center;
+  background: var(--paper);
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: 0 12px 40px rgb(59 42 85 / 0.3);
+  animation: pop 0.35s 0.9s backwards;
+}
+.ending.lost {
+  background: #dcffdf;
+}
+.ending h2 {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.row {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ending {
+    animation: none;
+  }
+}
+
+/* Manual */
+.manual {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px;
+  display: grid;
+  gap: 14px;
+}
+.manual header,
+.page {
+  border-radius: 20px;
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+}
+.manual header h1 {
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+}
+.page {
+  background: var(--paper);
+  min-width: 0;
+}
+.page h2 {
+  font-size: 1.6rem;
+}
+.ask {
+  background: #efe6ff;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.rules {
+  display: grid;
+  gap: 10px;
+  padding-left: 1.4em;
+  margin: 0;
+  font-size: 1.1rem;
+}
+.rules span {
+  display: block;
+}
+.fine {
+  font-size: 0.92rem;
+}
+.cards,
+.sums {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.cards li {
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 6px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+.four {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+.sums {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+.answer {
+  font-weight: 700;
+}
+.number {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.monster {
+  width: 68px;
+  display: block;
+  margin: 0 auto;
+}
+.monster .face {
+  fill: #6fd08c;
+}
+.monster .horn {
+  fill: #e9c46a;
+}
+.monster .hair {
+  stroke: #5b3a8c;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.monster .bow {
+  fill: #ef476f;
+}
+.monster .mouth {
+  fill: none;
+  stroke: #2a1d3f;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.doodle {
+  width: 84px;
+}
+.doodle path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: #fff;
+}
+th,
+td {
+  border: 2px solid var(--line);
+  padding: 8px 5px;
+  text-align: center;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none;
+  }
+  .manual {
+    display: block;
+    padding: 0;
+    max-width: none;
+  }
+  .page {
+    break-inside: avoid;
+    border: 2px solid var(--line);
+    margin-top: 14px;
+  }
+  .monster,
+  .ask {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
