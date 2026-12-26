@@ -3,6 +3,8 @@
 A two-player talking game for ages 8 and up. The Fixer sees a silly 3D gizmo. The Helper reads the book. Neither can
 see the other's screen.
 
+**Play:** https://andrecarlucci.github.io/uh-oh-gizmo/
+
 ## Run
 
 ```sh
@@ -11,6 +13,14 @@ pnpm dev     # open the "Network" address so phones and tablets on your Wi-Fi ca
 pnpm test
 pnpm build   # static site in dist/, works on any static host
 ```
+
+## Deploy
+
+Every push to `main` is tested, built and published to GitHub Pages by `.github/workflows/deploy.yml`. If a test
+fails, the live game stays as it was.
+
+Once per repository, before the first deploy: in Settings → Pages, set Source to "GitHub Actions". Without it, the
+deploy job fails.
 
 ## Where things are
 

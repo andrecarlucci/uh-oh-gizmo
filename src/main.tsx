@@ -6,7 +6,7 @@ import './style.css'
 import { Home } from './ui/Home'
 import { parseBookHash } from './ui/books'
 import { Manual } from './ui/Manual'
-import { parsePlayHash } from './ui/playLink'
+import { parsePlayHash, playHash } from './ui/playLink'
 import { Ready } from './ui/Ready'
 import { detectLang } from './ui/text'
 
@@ -29,6 +29,16 @@ function App() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS)
   const [lang, setLang] = useState(() => detectLang(navigator.languages))
   const [playing, setPlaying] = useState(false)
+
+  // A deploy removes the old files, so a page opened before it cannot load the game. Reload into the same setup.
+  useEffect(() => {
+    const reload = () => {
+      location.replace(playHash(settings))
+      location.reload()
+    }
+    window.addEventListener('vite:preloadError', reload)
+    return () => window.removeEventListener('vite:preloadError', reload)
+  }, [settings])
 
   const book = parseBookHash(hash, navigator.languages)
   if (book) return <Manual {...book} />
