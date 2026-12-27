@@ -132,7 +132,7 @@ a {
 }
 .demo-view {
   position: relative;
-  height: clamp(320px, 92vw, 460px);
+  height: clamp(270px, 76vw, 400px);
   /* Pushed down, so the feet stand in the goo. */
   margin: 0 -18px -12px;
 }
@@ -209,32 +209,27 @@ a {
 .fixer-side .option.on {
   border-color: #ffd166;
 }
-.fixer-side .big {
-  background: #ffd166;
-  color: var(--ink);
-  font-size: 1.5rem;
-  box-shadow: 0 5px 0 #c78a17;
-}
-.fixer-side .big:active {
-  box-shadow: 0 1px 0 #c78a17;
+.start {
+  padding: 18px;
+  font-size: 1.6rem;
 }
 .fixer-side :focus-visible,
 .fixer-side .option:focus-within {
   outline-color: #fff;
 }
-@media (min-width: 860px) {
+@media (min-width: 1000px) {
   .hero {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     align-items: center;
-    min-height: min(100dvh, 860px);
+    min-height: clamp(500px, 74dvh, 640px);
     padding: 0 0 0 max(32px, calc((100vw - 1160px) / 2));
   }
   .pitch {
     gap: 22px;
-    padding-bottom: 60px;
+    padding: 24px 0 72px;
   }
   .hero h1 {
-    font-size: clamp(5.5rem, 10.5vw, 9.5rem);
+    font-size: clamp(5rem, 9vw, 8.5rem);
   }
   .pitch p {
     font-size: 1.25rem;
@@ -245,7 +240,7 @@ a {
   }
   .demo-view {
     height: auto;
-    margin: 40px 0 -40px;
+    margin: 22px 0 -22px;
     /* Flying goo fades out before it reaches the words or the top edge. */
     mask-image: linear-gradient(90deg, transparent, #000 12%), linear-gradient(transparent, #000 9%);
     mask-composite: intersect;
@@ -268,8 +263,8 @@ a {
     right: 4%;
   }
   .talk .helper {
-    bottom: 16px;
-    left: 0;
+    bottom: 10px;
+    left: -40px;
   }
   .setup {
     grid-template-columns: 1fr 1fr;
@@ -281,6 +276,7 @@ a {
   .setup .helper-side {
     padding-left: 42px;
   }
+  .start,
   .setup .note {
     grid-column: 1 / -1;
   }

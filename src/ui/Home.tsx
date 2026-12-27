@@ -107,10 +107,11 @@ export function Home({ settings, onChange, lang, onLang, onStart }: Props) {
             <QRCodeSVG value={playUrl(settings)} size={116} marginSize={2} />
             <p>Scan this to fix the gizmo on a phone or tablet, or start it on this screen.</p>
           </div>
-          <button className="big" onClick={onStart}>
-            Start fixing!
-          </button>
         </section>
+
+        <button className="big start" onClick={onStart}>
+          Start fixing!
+        </button>
 
         {onlyHere && (
           <p className="note">
