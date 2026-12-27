@@ -1,3 +1,4 @@
+import { QRCodeSVG } from 'qrcode.react'
 import type { ReactNode } from 'react'
 import { columnName, LANDMARKS, MAZES, mazeSize, type Maze } from '../game/mazes'
 import {
@@ -12,7 +13,6 @@ import {
   ECHO_KID,
   EYES,
   INGREDIENTS,
-  KINDS,
   LET_GO_GROWNUP,
   LET_GO_KID,
   mix,
@@ -29,7 +29,8 @@ import {
   type PuzzleKind,
   type Top,
 } from '../game/puzzles'
-import { BOOKS, bookHash } from './books'
+import { BOOKS, bookHash, PAGES } from './books'
+import { playUrl } from './playLink'
 import { LANGS, TEXT, type BookText, type Lang } from './text'
 
 const keys = <T extends object>(o: T) => Object.keys(o) as (keyof T)[]
@@ -251,7 +252,7 @@ export function BookPage({ kind, lang, level }: { kind: PuzzleKind; lang: Lang; 
     recipe: (
       <Page title={`🥣 ${t.recipe.title}`} askFixer={t.askFixer} ask={t.recipe.ask[level]}>
         <p>{t.recipe.how}</p>
-        <ul className="cards three">
+        <ul className="cards three recipes">
           {RECIPES[level].map((recipe) => (
             <li key={mix(recipe)} className="recipe">
               {recipe.map((item) => INGREDIENTS[item].emoji).join(' ')}
@@ -302,7 +303,7 @@ export function Manual({ lang, level }: { lang: Lang; level: Level }) {
   const other = level === 'kid' ? 'grownup' : 'kid'
   const t: BookText = TEXT[lang]
   return (
-    <main className="manual" lang={lang}>
+    <main className={`manual ${level}`} lang={lang}>
       <header style={{ background: book.color }}>
         <nav className="languages no-print" aria-label={t.pickLanguage}>
           {LANGS.map((l) => (
@@ -315,6 +316,11 @@ export function Manual({ lang, level }: { lang: Lang; level: Level }) {
           {book.emoji} {t.heading(t.books[level])}
         </h1>
         <p>{t.intro}</p>
+        {/* The easy gizmo goes with the easy book. Anyone who wants another mix can leave the game and change it. */}
+        <figure className="scan">
+          <QRCodeSVG value={playUrl({ fixer: level, book: level, timer: null })} size={110} marginSize={2} />
+          <figcaption>🔧 {t.scan}</figcaption>
+        </figure>
         <p className="no-print">
           <button className="plain" onClick={() => window.print()}>
             🖨️ {t.print}
@@ -324,8 +330,12 @@ export function Manual({ lang, level }: { lang: Lang; level: Level }) {
           </a>
         </p>
       </header>
-      {KINDS.map((kind) => (
-        <BookPage key={kind} kind={kind} lang={lang} level={level} />
+      {PAGES.map((kinds, i) => (
+        <div key={i} className="sheet">
+          {kinds.map((kind) => (
+            <BookPage key={kind} kind={kind} lang={lang} level={level} />
+          ))}
+        </div>
       ))}
     </main>
   )

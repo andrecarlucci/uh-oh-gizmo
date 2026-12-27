@@ -9,6 +9,7 @@ export const ptBR: BookText = {
   intro: 'Sua missão é ajudar! Leia o livro, faça perguntas e diga o que fazer a quem está consertando. Três erros e… SPLASH!',
   print: 'Imprimir',
   wrongBook: (other) => `Livro errado? Abra o ${other}`,
+  scan: 'Quem conserta: escaneie e jogue!',
   askFixer: 'Pergunte a quem está consertando:',
   charms: { heart: 'coração', drop: 'gota', star: 'estrela', clover: 'trevo', moon: 'lua' },
   actions: { feed: 'Dê comida', tickle: 'Faça cócegas', sing: 'Cante' },

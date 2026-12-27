@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { bookHash, parseBookHash } from './books'
+import { KINDS } from '../game/puzzles'
+import { bookHash, PAGES, parseBookHash } from './books'
 import { detectLang, LANGS } from './text'
+
+it('has every puzzle on one of the printed pages', () => {
+  expect(PAGES.flat().sort()).toEqual([...KINDS].sort())
+})
 
 describe('book links', () => {
   it('open the language and book they name, whatever the reader prefers', () => {

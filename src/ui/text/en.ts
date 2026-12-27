@@ -8,6 +8,7 @@ export const en: BookText = {
   intro: 'You are the Helper. Read this, ask questions, and tell the Fixer what to do. Three oopses and it goes SPLAT!',
   print: 'Print',
   wrongBook: (other) => `Wrong book? Open the ${other}`,
+  scan: 'Fixer: scan to play!',
   askFixer: 'Ask the Fixer:',
   charms: { heart: 'heart', drop: 'drop', star: 'star', clover: 'clover', moon: 'moon' },
   actions: { feed: 'Feed it', tickle: 'Tickle it', sing: 'Sing to it' },

@@ -10,6 +10,7 @@ export const nl: BookText = {
   intro: 'Jij bent de Helper. Lees dit, stel vragen en vertel de Monteur wat die moet doen. Drie keer oeps en het gaat SPLETS!',
   print: 'Printen',
   wrongBook: (other) => `Verkeerd boek? Open het ${other}`,
+  scan: 'Monteur: scan en speel!',
   askFixer: 'Vraag de Monteur:',
   charms: { heart: 'hart', drop: 'druppel', star: 'ster', clover: 'klaver', moon: 'maan' },
   actions: { feed: 'Geef eten', tickle: 'Kietel', sing: 'Zing een liedje' },

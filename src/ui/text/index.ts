@@ -14,6 +14,8 @@ export interface BookText {
   intro: string
   print: string
   wrongBook: (other: string) => string
+  /** Under the code that opens the gizmo. */
+  scan: string
   askFixer: string
   charms: Record<Charm, string>
   actions: Record<Action, string>
