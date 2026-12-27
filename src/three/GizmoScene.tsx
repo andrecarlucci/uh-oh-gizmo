@@ -31,17 +31,19 @@ function FitCamera() {
   return null
 }
 
-/** Glides to one panel, or back to the whole gizmo when `focus` is null. */
+/** Starts at its place, then glides to one panel, or back to the whole gizmo when `focus` is null. */
 function GuideCamera({ focus }: { focus: number | null }) {
+  const placed = useRef(false)
   useFrame(({ camera, size }, dt) => {
     const tan = Math.tan(MathUtils.degToRad(FOV / 2))
     const aspect = size.width / size.height
     const [x, y, z] = focus === null ? [0, 0, 0.9] : SPOTS[focus].position
     const [halfWidth, halfHeight] = focus === null ? [2.7, 3.1] : [1.1, 1.1]
     const distance = Math.max(halfWidth / (tan * aspect), halfHeight / tan) + z
-    const glide = (from: number, to: number) => (calm ? to : MathUtils.damp(from, to, 5, dt))
+    const glide = (from: number, to: number) => (calm || !placed.current ? to : MathUtils.damp(from, to, 5, dt))
     const at = camera.position
     at.set(glide(at.x, x), glide(at.y, y), glide(at.z, distance))
+    placed.current = true
   })
   return null
 }
@@ -101,15 +103,25 @@ function Burst({ kind }: { kind: 'won' | 'lost' }) {
   )
 }
 
+/** Where the gizmo starts. From then on it turns by itself. */
+const STRAIGHT: Vec3 = [0, 0, 0]
+const ANGLED: Vec3 = [0.08, -0.32, 0]
+
 interface Props {
   game: GameState
   flipped: boolean
   onPress: (panel: number, input: string) => void
   /** For the tutorial: the front panel to zoom in on, or null for all of them. Leave out to let the player spin it. */
   focus?: number | null
+  /** For the home page: stands at an angle and turns to look at the pointer. */
+  curious?: boolean
+  /** Stops drawing, to save battery while the gizmo is out of sight. */
+  paused?: boolean
+  /** The first picture is on the screen. */
+  onReady?: () => void
 }
 
-function Gizmo({ game, flipped, onPress }: Omit<Props, 'focus'>) {
+function Gizmo({ game, flipped, onPress, curious }: Pick<Props, 'game' | 'flipped' | 'onPress' | 'curious'>) {
   const body = useRef<Group>(null)
   const shake = useRef(0)
   const { id, type } = game.event
@@ -118,7 +130,7 @@ function Gizmo({ game, flipped, onPress }: Omit<Props, 'focus'>) {
     if (type === 'oops' || type === 'lost') shake.current = 1
   }, [id, type])
 
-  useFrame(({ clock }, dt) => {
+  useFrame(({ clock, pointer }, dt) => {
     const g = body.current
     if (!g) return
     const t = clock.elapsedTime
@@ -128,11 +140,15 @@ function Gizmo({ game, flipped, onPress }: Omit<Props, 'focus'>) {
     g.position.x = Math.sin(t * 55) * 0.12 * shake.current * wobble
     g.position.y = Math.sin(t * 1.4 * dance) * 0.04 * dance * wobble
     g.rotation.z = Math.sin(t * 0.9 * dance) * 0.012 * dance * wobble
-    g.rotation.y = MathUtils.damp(g.rotation.y, flipped ? Math.PI : 0, 6, dt)
+    const [x, y] = curious
+      ? [ANGLED[0] - pointer.y * 0.14 * wobble, ANGLED[1] + pointer.x * 0.3 * wobble]
+      : [0, flipped ? Math.PI : 0]
+    g.rotation.x = MathUtils.damp(g.rotation.x, x, 6, dt)
+    g.rotation.y = MathUtils.damp(g.rotation.y, y, 6, dt)
   })
 
   return (
-    <group ref={body}>
+    <group ref={body} rotation={curious ? ANGLED : STRAIGHT}>
       <RoundedBox args={[4.4, 4.4, 1.6]} radius={0.28} smoothness={5} castShadow>
         <meshStandardMaterial color={game.status === 'lost' ? '#7ae582' : '#7a4fd0'} roughness={0.35} />
       </RoundedBox>
@@ -170,12 +186,15 @@ function Gizmo({ game, flipped, onPress }: Omit<Props, 'focus'>) {
   )
 }
 
-export function GizmoScene({ focus, ...props }: Props) {
+export function GizmoScene({ focus, paused, onReady, ...props }: Props) {
   const { status } = props.game
   return (
     <Canvas
       // A long press on the sleepy button must not open a menu.
       onContextMenu={(e) => e.preventDefault()}
+      // Two frames later the first picture is really there.
+      onCreated={() => requestAnimationFrame(() => requestAnimationFrame(() => onReady?.()))}
+      frameloop={paused ? 'never' : 'always'}
       flat
       shadows="percentage"
       dpr={[1, 2]}

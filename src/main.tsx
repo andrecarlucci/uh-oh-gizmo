@@ -2,6 +2,7 @@ import { lazy, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { unlockAudio } from './audio'
 import { DEFAULT_SETTINGS } from './game/state'
+import '@fontsource/bagel-fat-one/latin.css'
 import './style.css'
 import { Home } from './ui/Home'
 import { parseBookHash } from './ui/books'
@@ -34,15 +35,17 @@ function App() {
   const [playing, setPlaying] = useState(false)
 
   // A deploy removes the old files, so a page opened before it cannot load the game. Reload into the same setup,
-  // or into the tutorial if that is what was opening.
+  // or into the tutorial if that is what was opening. The home page needs no reload: it keeps its picture of the gizmo.
   useEffect(() => {
     const reload = () => {
-      if (!parseTutorialHash(location.hash, [])) location.replace(playHash(settings))
+      const learning = parseTutorialHash(location.hash, [])
+      if (!learning && !playing) return
+      if (!learning) location.replace(playHash(settings))
       location.reload()
     }
     window.addEventListener('vite:preloadError', reload)
     return () => window.removeEventListener('vite:preloadError', reload)
-  }, [settings])
+  }, [settings, playing])
 
   const book = parseBookHash(hash, navigator.languages)
   if (book) return <Manual {...book} />

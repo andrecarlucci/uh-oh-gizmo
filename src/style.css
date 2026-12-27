@@ -24,6 +24,12 @@ h1 {
   font-size: clamp(2.2rem, 8vw, 3.4rem);
   line-height: 1.05;
 }
+.front h1,
+.front h2,
+.home h1 {
+  font-family: 'Bagel Fat One', ui-rounded, system-ui, sans-serif;
+  font-weight: 400;
+}
 button {
   font: inherit;
   color: inherit;
@@ -69,6 +75,7 @@ a {
 
 /* Home */
 .home {
+  /* The Fixer's page behind the QR code. */
   max-width: 640px;
   margin: 0 auto;
   padding: 28px 18px 40px;
@@ -81,6 +88,202 @@ a {
 }
 .home header p {
   font-size: 1.1rem;
+}
+.front {
+  --goo: #7ae582;
+  min-height: 100dvh;
+  background: var(--goo);
+}
+.hero {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 24px 18px 0;
+  background: #ffd166;
+  overflow: hidden;
+}
+.pitch {
+  display: grid;
+  gap: 14px;
+}
+.hero h1 {
+  font-size: clamp(3.3rem, 17vw, 5rem);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+.pitch p {
+  max-width: 30em;
+  font-size: 1.1rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.actions .plain {
+  padding: 13px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.demo {
+  display: grid;
+  min-width: 0;
+}
+.demo-view {
+  position: relative;
+  height: clamp(320px, 92vw, 460px);
+  /* Pushed down, so the feet stand in the goo. */
+  margin: 0 -18px -12px;
+}
+.demo-view img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* The camera frames the gizmo the same way, so the live one takes over without a jump. */
+  object-fit: contain;
+}
+.talk {
+  /* Above the gizmo on phones. Two lines each at most, so the gizmo never moves when the words change. */
+  order: -1;
+  min-height: 128px;
+  padding-top: 10px;
+  display: grid;
+  align-content: end;
+  gap: 8px;
+}
+.talk .bubble {
+  text-wrap: pretty;
+}
+.talk .bubble.helper {
+  background: #fff;
+}
+.goo {
+  position: absolute;
+  inset: auto 0 -1px;
+  width: 100%;
+  height: clamp(44px, 7vw, 96px);
+  fill: var(--goo);
+  pointer-events: none;
+}
+.setup {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 20px 8px 40px;
+  display: grid;
+  gap: 18px;
+  outline: none;
+}
+.setup section {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+  padding: 24px 14px;
+}
+.setup h2 {
+  font-size: clamp(1.6rem, 6.4vw, 2.1rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.helper-side {
+  /* A closed book, spine on the left, in the color of the book you pick. */
+  border-radius: 6px 24px 24px 6px;
+  box-shadow: inset 12px 0 0 rgb(59 42 85 / 0.16);
+}
+.setup .helper-side {
+  padding-left: 24px;
+}
+.fixer-side {
+  /* The gizmo: same purple, same round corners. */
+  background: var(--grape);
+  color: #fff;
+  border-radius: 36px;
+}
+.fixer-side .option,
+.fixer-side .share {
+  color: var(--ink);
+}
+.fixer-side .option.on {
+  border-color: #ffd166;
+}
+.fixer-side .big {
+  background: #ffd166;
+  color: var(--ink);
+  font-size: 1.5rem;
+  box-shadow: 0 5px 0 #c78a17;
+}
+.fixer-side .big:active {
+  box-shadow: 0 1px 0 #c78a17;
+}
+.fixer-side :focus-visible,
+.fixer-side .option:focus-within {
+  outline-color: #fff;
+}
+@media (min-width: 860px) {
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    min-height: min(100dvh, 860px);
+    padding: 0 0 0 max(32px, calc((100vw - 1160px) / 2));
+  }
+  .pitch {
+    gap: 22px;
+    padding-bottom: 60px;
+  }
+  .hero h1 {
+    font-size: clamp(5.5rem, 10.5vw, 9.5rem);
+  }
+  .pitch p {
+    font-size: 1.25rem;
+  }
+  .demo {
+    position: relative;
+    align-self: stretch;
+  }
+  .demo-view {
+    height: auto;
+    margin: 40px 0 -40px;
+    /* Flying goo fades out before it reaches the words or the top edge. */
+    mask-image: linear-gradient(90deg, transparent, #000 12%), linear-gradient(transparent, #000 9%);
+    mask-composite: intersect;
+  }
+  .talk {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    /* In front of the goo. */
+    z-index: 1;
+    pointer-events: none;
+  }
+  .talk .bubble {
+    position: absolute;
+    max-width: 225px;
+  }
+  .talk .fixer {
+    top: 5%;
+    right: 4%;
+  }
+  .talk .helper {
+    bottom: 16px;
+    left: 0;
+  }
+  .setup {
+    grid-template-columns: 1fr 1fr;
+    padding: 24px 32px 56px;
+  }
+  .setup section {
+    padding: 30px;
+  }
+  .setup .helper-side {
+    padding-left: 42px;
+  }
+  .setup .note {
+    grid-column: 1 / -1;
+  }
 }
 fieldset {
   border: 0;
@@ -152,9 +355,6 @@ legend {
 .share svg {
   flex: none;
   border-radius: 8px;
-}
-.share h2 {
-  font-size: 1.1rem;
 }
 .note {
   font-size: 0.85rem;
@@ -244,19 +444,6 @@ legend {
 }
 
 /* Tutorial */
-.learn {
-  display: grid;
-  gap: 2px;
-  padding: 12px 16px;
-  background: #fff;
-  border: 3px dashed var(--grape);
-  border-radius: 16px;
-  color: inherit;
-  text-decoration: none;
-}
-.learn strong {
-  font-size: 1.15rem;
-}
 .tutorial {
   max-width: 1100px;
   min-height: 100dvh;

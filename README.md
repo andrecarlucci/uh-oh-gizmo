@@ -30,7 +30,9 @@ deploy job fails.
 - `src/game/mazes.ts`: the mazes, drawn as text, and how the mouse walks through them.
 - `src/game/state.ts`: one round (progress, oopses, timer) as a pure reducer.
 - `src/three/`: the 3D gizmo and its puzzle panels.
-- `src/ui/`: home, play screen, manual and tutorial. `practice.ts` holds the practice puzzles; the Fixer's lines in
+- `src/ui/`: home, play screen, manual and tutorial. `demo.ts` holds the gizmo on the home page and what the two players
+  say about it. `gizmo.webp` is a picture of that same gizmo, shown until the 3D one has loaded: replace it if the gizmo
+  changes. `practice.ts` holds the practice puzzles; the Fixer's lines in
   `src/ui/text/` describe them, so change both together.
 - `src/ui/text/`: the words of the Helper's book and the tutorial in English, Dutch and Brazilian Portuguese. The
   Fixer's screens are in English.
